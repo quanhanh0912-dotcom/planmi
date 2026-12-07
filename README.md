@@ -49,7 +49,7 @@ npm run dev                  # http://localhost:3000
 
 1. Tạo project tại https://supabase.com (gói miễn phí).
 2. **SQL Editor** → dán và chạy toàn bộ `supabase/migrations/0001_init.sql`.
-3. **Settings → API**: copy *Project URL* và *anon public key* vào `.env.local`.
+3. **Settings → API**: copy *Project URL* và *Publishable key* vào `.env.local`.
 4. **Authentication → URL Configuration**: Site URL = domain của bạn; thêm Redirect URLs
    `http://localhost:3000/**` và `https://<domain>/**`.
 5. **Authentication → Providers → Google**: bật và điền Client ID/Secret từ Google Cloud Console
