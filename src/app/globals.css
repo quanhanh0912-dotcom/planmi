@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   Planmi Design System – Sage Green & Cream
+   Mọi màu sắc đều đi qua biến CSS để hỗ trợ sáng/tối.
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f8f9f6;
+  --card: #ffffff;
+  --card-muted: #f3f5f1;
+  --fg: #28352e;
+  --muted-fg: #66756b;
+  --border: #e5e9e4;
+  --border-strong: #cfd8d0;
+
+  --primary: #789b85; /* Sage Green – màu thương hiệu */
+  --primary-strong: #57785f; /* Dùng cho nút/chữ cần độ tương phản cao */
+  --primary-fg: #ffffff;
+  --secondary: #dce8de;
+  --secondary-fg: #2f4537;
+  --accent: #e8c98d;
+  --accent-fg: #5a4316;
+
+  --danger: #c0574b;
+  --danger-soft: #f8e3e0;
+  --warning: #c98a2b;
+  --warning-soft: #fbefd9;
+  --info: #5b86a8;
+  --info-soft: #e1ecf4;
+
+  --ring: #789b8566;
+  --shadow: 0 1px 2px rgb(40 53 46 / 0.04), 0 2px 8px rgb(40 53 46 / 0.05);
+  --shadow-lg: 0 8px 30px rgb(40 53 46 / 0.12);
+}
+
+.dark {
+  --bg: #121814;
+  --card: #1a221d;
+  --card-muted: #202a24;
+  --fg: #e4ebe6;
+  --muted-fg: #97a69c;
+  --border: #2a3630;
+  --border-strong: #3a4a41;
+
+  --primary: #8fb39b;
+  --primary-strong: #9cc2a8;
+  --primary-fg: #122017;
+  --secondary: #263a2e;
+  --secondary-fg: #cfe3d5;
+  --accent: #d9b673;
+  --accent-fg: #2b2008;
+
+  --danger: #e07b6f;
+  --danger-soft: #3a2220;
+  --warning: #e0a94e;
+  --warning-soft: #3a2e17;
+  --info: #84aed0;
+  --info-soft: #1e2c38;
+
+  --ring: #8fb39b55;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-muted: var(--card-muted);
+  --color-fg: var(--fg);
+  --color-muted-fg: var(--muted-fg);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-fg: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-secondary-fg: var(--secondary-fg);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-be-vietnam), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-num: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 14px;
+  --radius-btn: 10px;
+  --shadow-soft: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: var(--border);
+}
+
+::selection {
+  background: var(--secondary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar nhẹ nhàng */
+.scroll-soft::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-soft::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 8px;
+}
+
+@keyframes pm-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-in {
+  animation: pm-fade-in 0.18s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   FullCalendar – ánh xạ sang design system
+   ============================================================ */
+.pm-calendar {
+  --fc-classic-button: var(--card);
+  --fc-classic-button-border: var(--border);
+  --fc-classic-button-strong: var(--secondary);
+  --fc-classic-button-strong-border: var(--border-strong);
+  --fc-classic-button-outline: var(--ring);
+  --fc-classic-button-foreground: var(--fg);
+  --fc-classic-primary: var(--primary);
+  --fc-classic-primary-foreground: var(--primary-fg);
+  --fc-classic-highlight: color-mix(in srgb, var(--primary) 18%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--accent) 20%, transparent);
+  --fc-classic-now: var(--danger);
+  --fc-classic-background: var(--card);
+  --fc-classic-faint: color-mix(in srgb, var(--fg) 4%, transparent);
+  --fc-classic-muted: color-mix(in srgb, var(--fg) 8%, transparent);
+  --fc-classic-strong: color-mix(in srgb, var(--fg) 14%, transparent);
+  --fc-classic-foreground: var(--fg);
+  --fc-classic-faint-foreground: var(--muted-fg);
+  --fc-classic-muted-foreground: var(--muted-fg);
+  --fc-classic-border: var(--border);
+  --fc-classic-strong-border: var(--border-strong);
+  font-size: 0.85rem;
 }

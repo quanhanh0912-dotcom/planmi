@@ -1,36 +1,72 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Planmi 🌱
 
-## Getting Started
+> Plan your day. Grow your way.
 
-First, run the development server:
+Nền tảng quản lý thời gian, công việc, học tập và thói quen – kết hợp lập kế hoạch,
+quản lý nhiệm vụ, đồng hồ tập trung và gamification (trồng cây, tích xu).
+
+## Phase 1 – Core (đã có)
+
+| Trang | Tính năng |
+|---|---|
+| **Dashboard** | Lời chào theo giờ, streak, xu, số cây, tổng giờ học, mục tiêu tháng/tuần/ngày, nhiệm vụ hôm nay, lịch tháng mini, đồng hồ tập trung, khu vườn mini, biểu đồ 7 ngày, ghi chú nhanh (tự lưu), tạo nhanh nhiệm vụ/mục tiêu/sự kiện |
+| **Kế hoạch** | Mục tiêu năm → quý → tháng → tuần → ngày → nhiệm vụ; liên kết cấp trên/dưới; tiến độ tự cập nhật từ nhiệm vụ & mục tiêu con; sửa/xóa/sao chép; tổng kết kỳ + ghi chép nhìn lại; cây mục tiêu |
+| **Nhiệm vụ** | List / Kanban (kéo thả) / Calendar view; checklist con; ưu tiên; trạng thái; nhãn & màu; ghi chú; đính kèm link; lặp lại; thời gian dự kiến & thực tế; liên kết mục tiêu và phiên tập trung; tìm kiếm, lọc, sắp xếp; dời việc sang ngày khác |
+| **Lịch cá nhân** | Ngày/tuần/tháng/năm/danh sách; sự kiện, lịch học, lịch thi, deadline; màu theo loại; lặp lại; nhắc nhở; ghi chú theo ngày; hiển thị nhiệm vụ & mục tiêu; time blocking; kéo thả & kéo giãn |
+| **Tập trung** | Pomodoro (tùy chỉnh học/nghỉ ngắn/nghỉ dài/số phiên), đếm ngược, bấm giờ; tự chuyển phiên; chọn nhiệm vụ/môn/hạt giống; cây lớn theo tiến độ; nhận xu & cây; lịch sử; toàn màn hình; âm báo; âm thanh mưa/cà phê/thiên nhiên/lửa trại/lofi (tổng hợp bằng Web Audio, không cần file) |
+| **Tài khoản** | Email + mật khẩu, Google, xác thực email, quên/đặt lại mật khẩu, ghi nhớ đăng nhập, đồng bộ realtime giữa thiết bị; **dùng thử không cần đăng ký** – dữ liệu tự chuyển vào tài khoản khi đăng ký |
+| **Cài đặt** | Tên, giao diện sáng/tối/hệ thống, múi giờ, tuần bắt đầu, mục tiêu học/ngày, môn học, Pomodoro, âm thanh, thông báo, xuất dữ liệu JSON, xóa dữ liệu, đổi mật khẩu, xóa tài khoản |
+
+Các trang Phase 2–4 (Thói quen, Ghi chú, Tài liệu, Thống kê, Khu vườn, Thành tựu, Cửa hàng,
+Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "Sắp có".
+
+### Quy tắc nghiệp vụ đã đảm bảo
+
+- Đồng hồ lưu theo mốc thời gian tuyệt đối → đúng giờ khi chuyển tab, tải lại trang, mở nhiều tab.
+- Thời gian nghỉ không tính vào thời gian học. Mỗi phiên có id duy nhất → không cộng trùng thời gian/xu/cây.
+- Chỉ tự chạy phiên tiếp theo khi người dùng đang ở trang (không tích xu khi vắng mặt). Bấm giờ tự dừng sau 4 giờ.
+- Xu & streak được **tính từ dữ liệu gốc**, không lưu số dư rời rạc. Máy chủ (trigger SQL) tự tính lại xu/cây
+  và chặn phiên trùng thời gian hoặc dài hơn thời gian thực.
+- Thưởng mục tiêu ngày/tuần/tháng tối đa 1 lần mỗi kỳ (5/20/50 xu); 15 xu mỗi mốc streak 7 ngày; 1 xu / 10 phút tập trung.
+- Streak tính theo múi giờ người dùng: một ngày đủ điều kiện khi tập trung ≥ 10 phút.
+- Hoàn thành nhiệm vụ → tiến độ mục tiêu liên quan cập nhật ngay. Nhiệm vụ lặp lại tự sinh lần kế tiếp.
+- Row Level Security: mỗi tài khoản chỉ đọc/ghi dữ liệu của chính mình.
+
+## Công nghệ
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Lucide · Supabase (Auth, PostgreSQL, Realtime) ·
+Recharts · FullCalendar 7 · date-fns. Font Be Vietnam Pro + Inter.
+
+## Chạy trên máy
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # để trống Supabase nếu chỉ muốn chạy chế độ dùng thử
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Kết nối Supabase
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Tạo project tại https://supabase.com (gói miễn phí).
+2. **SQL Editor** → dán và chạy toàn bộ `supabase/migrations/0001_init.sql`.
+3. **Settings → API**: copy *Project URL* và *anon public key* vào `.env.local`.
+4. **Authentication → URL Configuration**: Site URL = domain của bạn; thêm Redirect URLs
+   `http://localhost:3000/**` và `https://<domain>/**`.
+5. **Authentication → Providers → Google**: bật và điền Client ID/Secret từ Google Cloud Console
+   (Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy lên Vercel
 
-## Learn More
+Import repo GitHub vào Vercel, thêm 3 biến môi trường trong `.env.example`, bấm Deploy.
 
-To learn more about Next.js, take a look at the following resources:
+## Cấu trúc
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/(app)/        các trang trong ứng dụng (dashboard, planner, tasks, calendar, focus, settings…)
+src/app/(auth)/       đăng nhập, đăng ký, quên/đặt lại mật khẩu, callback
+src/components/ui/    design system: Button, Card, Input, Dialog, Badge, Progress…
+src/components/       layout, focus (bộ máy đồng hồ), calendar, tasks, planner, garden
+src/store/            store dùng chung + lớp lưu trữ (localStorage / Supabase)
+src/lib/              kiểu dữ liệu, logic nghiệp vụ (tiến độ, streak, xu), âm thanh, tiện ích
+supabase/migrations/  schema PostgreSQL + RLS + trigger chống gian lận
+```
