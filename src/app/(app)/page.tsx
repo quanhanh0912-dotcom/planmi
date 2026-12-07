@@ -204,7 +204,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Nhiệm vụ hôm nay | Mục tiêu tháng + tuần */}
-      <section className="grid gap-5 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
         <TodayTasks />
         <div className="flex flex-col gap-5">
           <GoalLevelCard level="month" tone={TONE.amber} />
@@ -213,7 +213,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Thời gian học | Tập trung */}
-      <section className="grid gap-5 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <CardHeader
             title="Thời gian học"

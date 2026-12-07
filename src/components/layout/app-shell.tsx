@@ -260,7 +260,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
 
         <Popover
           trigger={({ toggle }) => (
-            <button onClick={toggle} aria-label="Tài khoản" className="relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border">
+            <button onClick={toggle} aria-label="Tài khoản" className={cn("relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border", mode === "guest" && "max-sm:hidden")}>
               <Avatar name={displayName} url={user?.avatarUrl} emoji={getItem(pref("avatar"))?.value} frame={getItem(pref("avatarFrame"))?.value} />
               <span className={cn("absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-card", mode === "account" ? "bg-[#2F9E5B]" : "bg-muted-fg")} />
             </button>
@@ -300,6 +300,25 @@ function Header({ onMenu }: { onMenu: () => void }) {
             </>
           )}
         </Popover>
+
+        {mode === "guest" && (
+          <div className="ml-0.5 flex items-center gap-1.5 sm:ml-1 sm:gap-2">
+            <Link
+              href="/login"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[var(--radius-btn)] border border-border bg-card px-3 text-sm font-semibold text-fg transition-colors hover:bg-card-muted sm:h-10 sm:px-4"
+            >
+              <LogIn className="size-4 sm:hidden" />
+              <span className="hidden sm:inline">Đăng nhập</span>
+              <span className="sr-only sm:hidden">Đăng nhập</span>
+            </Link>
+            <Link
+              href="/register"
+              className="inline-flex h-9 items-center justify-center rounded-[var(--radius-btn)] bg-primary-strong px-3 text-sm font-semibold whitespace-nowrap text-primary-fg shadow-soft transition-[filter] hover:brightness-110 sm:h-10 sm:px-4"
+            >
+              Đăng ký
+            </Link>
+          </div>
+        )}
       </div>
       <span className="hidden">{data.profile.theme}</span>
     </header>
