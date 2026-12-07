@@ -44,6 +44,8 @@ export interface AppUser {
   email: string;
   name: string;
   avatarUrl: string | null;
+  /** true khi người dùng tự tải ảnh đại diện lên (ưu tiên hơn avatar mua trong Cửa hàng) */
+  photoUploaded: boolean;
 }
 
 interface Derived {
@@ -97,7 +99,8 @@ function toAppUser(u: User): AppUser {
     id: u.id,
     email: u.email ?? "",
     name: meta.full_name || meta.name || meta.display_name || (u.email ?? "").split("@")[0],
-    avatarUrl: meta.avatar_url || meta.picture || null,
+    avatarUrl: meta.planmi_avatar || meta.avatar_url || meta.picture || null,
+    photoUploaded: Boolean(meta.planmi_avatar),
   };
 }
 

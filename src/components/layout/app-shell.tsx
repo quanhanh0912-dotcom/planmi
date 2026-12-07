@@ -10,6 +10,7 @@ import {
   Coins,
   Flame,
   LogIn,
+  UserRound,
   LogOut,
   Menu,
   Moon,
@@ -258,34 +259,42 @@ function Header({ onMenu }: { onMenu: () => void }) {
           )}
         </Popover>
 
-        <Popover
-          trigger={({ toggle }) => (
-            <button onClick={toggle} aria-label="Tài khoản" className={cn("relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border", mode === "guest" && "max-sm:hidden")}>
-              <Avatar name={displayName} url={user?.avatarUrl} emoji={getItem(pref("avatar"))?.value} frame={getItem(pref("avatarFrame"))?.value} />
-              <span className={cn("absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-card", mode === "account" ? "bg-[#2F9E5B]" : "bg-muted-fg")} />
-            </button>
-          )}
-        >
-          {(close) => (
-            <>
-              <div className="px-2.5 py-2">
-                <p className="text-sm font-medium">{mode === "guest" ? "Chế độ dùng thử" : displayName}</p>
-                <p className="text-xs text-muted-fg">{mode === "guest" ? "Dữ liệu đang lưu trên trình duyệt này" : user?.email}</p>
-              </div>
-              <div className="my-1 h-px bg-border" />
-              <MenuItem
-                icon={dark ? <Sun /> : <Moon />}
-                onClick={() => {
-                  updateProfile({ theme: dark ? "light" : "dark" });
-                  force((x) => x + 1);
-                }}
-              >
-                {dark ? "Giao diện sáng" : "Giao diện tối"}
-              </MenuItem>
-              <MenuItem icon={<Settings />} onClick={() => (close(), router.push("/settings"))}>Cài đặt</MenuItem>
-              {mode === "guest" ? (
-                <MenuItem icon={<LogIn />} onClick={() => (close(), router.push("/login"))}>Đăng nhập / Đăng ký</MenuItem>
-              ) : (
+        {mode === "account" && user && (
+          <Popover
+            trigger={({ toggle }) => (
+              <button onClick={toggle} aria-label="Tài khoản của bạn" className="relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border">
+                <Avatar
+                  name={displayName}
+                  url={user.avatarUrl}
+                  emoji={user.photoUploaded ? undefined : getItem(pref("avatar"))?.value}
+                  frame={getItem(pref("avatarFrame"))?.value}
+                />
+                <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-[#2F9E5B] ring-2 ring-card" />
+              </button>
+            )}
+          >
+            {(close) => (
+              <>
+                <div className="flex items-center gap-3 px-2.5 py-2">
+                  <Avatar name={displayName} url={user.avatarUrl} emoji={user.photoUploaded ? undefined : getItem(pref("avatar"))?.value} className="size-11 text-base" />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">{displayName}</p>
+                    <p className="truncate text-xs text-muted-fg">{user.email}</p>
+                  </div>
+                </div>
+                <div className="my-1 h-px bg-border" />
+                <MenuItem icon={<UserRound />} onClick={() => (close(), router.push("/settings#account"))}>Hồ sơ & ảnh đại diện</MenuItem>
+                <MenuItem
+                  icon={dark ? <Sun /> : <Moon />}
+                  onClick={() => {
+                    updateProfile({ theme: dark ? "light" : "dark" });
+                    force((x) => x + 1);
+                  }}
+                >
+                  {dark ? "Giao diện sáng" : "Giao diện tối"}
+                </MenuItem>
+                <MenuItem icon={<Settings />} onClick={() => (close(), router.push("/settings"))}>Cài đặt</MenuItem>
+                <div className="my-1 h-px bg-border" />
                 <MenuItem
                   icon={<LogOut />}
                   onClick={async () => {
@@ -296,10 +305,10 @@ function Header({ onMenu }: { onMenu: () => void }) {
                 >
                   Đăng xuất
                 </MenuItem>
-              )}
-            </>
-          )}
-        </Popover>
+              </>
+            )}
+          </Popover>
+        )}
 
         {mode === "guest" && (
           <div className="ml-0.5 flex items-center gap-1.5 sm:ml-1 sm:gap-2">

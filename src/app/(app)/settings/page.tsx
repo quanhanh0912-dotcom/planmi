@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { FocusSettingsDialog } from "@/components/focus/focus-timer";
 import { useToast } from "@/components/ui/toast";
+import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { GUEST_KEY, COLLECTIONS } from "@/store/persistence";
 import type { Profile } from "@/lib/types";
 
@@ -67,9 +68,10 @@ export default function SettingsPage() {
     <div className="max-w-3xl">
       <PageHeader title="Cài đặt" description="Tùy chỉnh Planmi theo cách bạn học và làm việc." />
       <div className="space-y-6">
-        <Card>
+        <Card id="account" className="scroll-mt-24">
           <CardHeader title="Tài khoản" icon={<User />} />
           <div className="grid gap-4 px-5 pb-5">
+            {mode === "account" && <AvatarUploader />}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <Field label="Tên hiển thị" className="flex-1">
                 <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên của bạn" />
