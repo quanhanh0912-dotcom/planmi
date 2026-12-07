@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 
 export const PRIORITY_LABEL: Record<Priority, string> = { high: "Cao", medium: "Trung bình", low: "Thấp" };
-export const PRIORITY_COLOR: Record<Priority, string> = { high: "#C0574B", medium: "#C98A2B", low: "#5B86A8" };
+export const PRIORITY_COLOR: Record<Priority, string> = { high: "#E5582A", medium: "#D99A2B", low: "#2A9D97" };
 export const STATUS_LABEL: Record<TaskStatus, string> = { todo: "Chưa bắt đầu", in_progress: "Đang thực hiện", done: "Hoàn thành" };
 
 export function toLocalInput(iso: string | null): string {

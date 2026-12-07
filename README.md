@@ -35,7 +35,7 @@ Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "S
 ## Công nghệ
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Lucide · Supabase (Auth, PostgreSQL, Realtime) ·
-Recharts · FullCalendar 7 · date-fns. Font Be Vietnam Pro + Inter.
+Recharts · FullCalendar 7 · date-fns. Font Be Vietnam Pro + Inter. Bảng màu: Move Green #0F3B27, Signal Lime #92FF5F, Soft White #F7F9F7, Orange #FF7036, Ice #BFF2F0, Mint #CFF1D2.
 
 ## Chạy trên máy
 

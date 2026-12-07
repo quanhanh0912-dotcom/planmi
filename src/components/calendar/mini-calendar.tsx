@@ -26,8 +26,8 @@ export function MiniCalendar({ onSelect, selected }: { onSelect?: (day: string) 
       m.set(d, s);
     };
     for (const o of expandEvents(data.events, days[0], new Date(days[days.length - 1].getTime() + 86400000))) add(toDayKey(o.start), o.event.color);
-    for (const t of data.tasks) if (t.dueDate && t.status !== "done") add(t.dueDate, t.priority === "high" ? "#C0574B" : "#C98A2B");
-    for (const g of data.goals) if (g.dueDate && !g.done && (g.level === "month" || g.level === "quarter" || g.level === "year")) add(g.dueDate, "#789B85");
+    for (const t of data.tasks) if (t.dueDate && t.status !== "done") add(t.dueDate, t.priority === "high" ? "#E5582A" : "#D99A2B");
+    for (const g of data.goals) if (g.dueDate && !g.done && (g.level === "month" || g.level === "quarter" || g.level === "year")) add(g.dueDate, "#2F9E5B");
     return m;
   }, [data, days]);
 
@@ -65,7 +65,7 @@ export function MiniCalendar({ onSelect, selected }: { onSelect?: (day: string) 
               className={cn(
                 "tabular mx-auto flex size-9 flex-col items-center justify-center rounded-[10px] text-xs transition-colors hover:bg-card-muted",
                 out && "text-muted-fg/50",
-                key === today && "bg-primary-strong font-semibold text-white hover:bg-primary-strong dark:text-primary-fg",
+                key === today && "bg-primary-strong font-semibold text-primary-fg hover:bg-primary-strong",
                 selected === key && key !== today && "ring-2 ring-primary",
               )}
             >

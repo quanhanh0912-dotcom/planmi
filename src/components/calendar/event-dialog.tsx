@@ -22,10 +22,10 @@ export const EVENT_TYPE_LABEL: Record<EventType, string> = {
 };
 
 export const EVENT_TYPE_COLOR: Record<EventType, string> = {
-  event: "#5B86A8",
-  class: "#789B85",
-  exam: "#C0574B",
-  deadline: "#C98A2B",
+  event: "#2A9D97",
+  class: "#2F9E5B",
+  exam: "#E5582A",
+  deadline: "#D99A2B",
   other: "#8C7AB8",
 };
 

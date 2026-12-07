@@ -139,7 +139,7 @@ function TaskCalendar({ tasks }: { tasks: Task[] }) {
       title: t.title,
       start: t.dueDate!,
       allDay: true,
-      color: t.status === "done" ? "#9AA79E" : t.color,
+      color: t.status === "done" ? "#9DB3A6" : t.color,
       classNames: t.status === "done" ? ["line-through", "opacity-70"] : [],
     }));
   return (

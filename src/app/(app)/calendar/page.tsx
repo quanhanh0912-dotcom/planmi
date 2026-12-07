@@ -106,7 +106,7 @@ export default function CalendarPage() {
             title: `${done ? "✓ " : ""}${t.title}`,
             start: t.scheduledStart,
             end: t.scheduledEnd,
-            color: done ? "#9AA79E" : t.color,
+            color: done ? "#9DB3A6" : t.color,
             classNames: ["pm-task-block"],
             extendedProps: { kind: "block", id: t.id },
           });
@@ -116,7 +116,7 @@ export default function CalendarPage() {
             title: `${done ? "✓" : "☐"} ${t.title}`,
             start: t.dueDate,
             allDay: true,
-            color: done ? "#9AA79E" : t.color,
+            color: done ? "#9DB3A6" : t.color,
             extendedProps: { kind: "due", id: t.id },
           });
         }
@@ -130,7 +130,7 @@ export default function CalendarPage() {
           title: `🎯 ${g.title}`,
           start: g.dueDate,
           allDay: true,
-          color: g.done ? "#9AA79E" : g.color,
+          color: g.done ? "#9DB3A6" : g.color,
           extendedProps: { kind: "goal", id: g.id },
         });
       }

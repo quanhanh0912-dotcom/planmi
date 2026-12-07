@@ -126,7 +126,7 @@ export function Checkbox({
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full border-2 transition-colors",
         size === "md" ? "size-5" : "size-4",
-        checked ? "border-primary bg-primary text-white dark:text-primary-fg" : "border-border-strong hover:border-primary",
+        checked ? "border-primary bg-primary text-primary-fg" : "border-border-strong hover:border-primary",
         className,
       )}
     >

@@ -26,7 +26,7 @@ export function FocusChart({ data, goal }: { data: { day: string; minutes: numbe
               );
             }}
           />
-          {goal > 0 && <ReferenceLine y={goal} stroke="var(--accent)" strokeDasharray="4 4" label={{ value: "Mục tiêu", position: "insideTopRight", fill: "var(--muted-fg)", fontSize: 11 }} />}
+          {goal > 0 && <ReferenceLine y={goal} stroke="var(--warning)" strokeDasharray="4 4" label={{ value: "Mục tiêu", position: "insideTopRight", fill: "var(--muted-fg)", fontSize: 11 }} />}
           <Bar dataKey="minutes" fill="var(--primary)" radius={[4, 4, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>

@@ -48,7 +48,7 @@ export function TaskRow({ task, onOpen, compact = false, extra }: { task: Task; 
                 {subDone}/{task.subtasks.length}
               </span>
             )}
-            {!compact && task.status === "in_progress" && <Badge color="#5B86A8">Đang làm</Badge>}
+            {!compact && task.status === "in_progress" && <Badge color="#2A9D97">Đang làm</Badge>}
             {!compact && task.recurrence !== "none" && <Repeat className="size-3.5" />}
             {!compact && task.attachments.length > 0 && <Paperclip className="size-3.5" />}
             {!compact && task.labels.map((l) => <span key={l}>#{l}</span>)}

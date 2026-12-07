@@ -227,14 +227,14 @@ export function greeting(hour: number): string {
 }
 
 export const COLOR_OPTIONS = [
-  "#789B85", // sage
-  "#5B86A8", // blue
-  "#C98A2B", // amber
-  "#C0574B", // terracotta
+  "#2F9E5B", // green
+  "#FF7036", // orange
+  "#2A9D97", // ice teal
+  "#0F3B27", // move green
+  "#7BC74D", // lime (đậm hơn để dễ đọc)
   "#8C7AB8", // lavender
   "#D07AA0", // rose
-  "#4E9A94", // teal
-  "#7D8A80", // grey
+  "#D99A2B", // amber
 ];
 
 export function clamp(n: number, min: number, max: number) {

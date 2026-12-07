@@ -62,15 +62,15 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
       title={collapsed ? item.label : undefined}
       className={cn(
         "group flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm transition-colors",
-        active ? "bg-secondary font-medium text-secondary-fg" : "text-muted-fg hover:bg-card-muted hover:text-fg",
+        active ? "bg-sidebar-active font-semibold text-sidebar-active-fg" : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
         collapsed && "justify-center px-0",
       )}
     >
-      <Icon className={cn("size-[18px] shrink-0", active && "text-primary-strong")} />
+      <Icon className="size-[18px] shrink-0" />
       {!collapsed && (
         <>
           <span className="flex-1 truncate">{item.label}</span>
-          {item.phase > 1 && <span className="rounded-full bg-card-muted px-1.5 py-px text-[10px] text-muted-fg">Sắp có</span>}
+          {item.phase > 1 && <span className={cn("rounded-full px-1.5 py-px text-[10px]", active ? "bg-sidebar-active-fg/10" : "bg-sidebar-hover text-sidebar-muted")}>Sắp có</span>}
         </>
       )}
     </Link>
@@ -81,13 +81,13 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
   const { user, displayName, mode } = useStore();
   return (
     <div className="flex h-full flex-col">
-      <nav className="scroll-soft flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+      <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         {NAV.map((g) => (
           <div key={g.label}>
             {!collapsed ? (
-              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-muted-fg/80 uppercase">{g.label}</p>
+              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted/70 uppercase">{g.label}</p>
             ) : (
-              <div className="mx-auto mb-2 h-px w-6 bg-border" />
+              <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
             )}
             <div className="space-y-0.5">
               {g.items.map((it) => (
@@ -97,18 +97,18 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
           </div>
         ))}
       </nav>
-      <div className="space-y-1 border-t border-border p-3">
+      <div className="space-y-1 border-t border-sidebar-border p-3">
         <NavLink item={SETTINGS_ITEM} collapsed={collapsed} onNavigate={onNavigate} />
         <Link
           href={mode === "guest" ? "/login" : "/settings"}
           onClick={onNavigate}
-          className={cn("flex items-center gap-3 rounded-[10px] p-2 hover:bg-card-muted", collapsed && "justify-center")}
+          className={cn("flex items-center gap-3 rounded-[10px] p-2 hover:bg-sidebar-hover", collapsed && "justify-center")}
         >
           <Avatar name={displayName} url={user?.avatarUrl} />
           {!collapsed && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">{displayName || (mode === "guest" ? "Khách" : "Bạn")}</p>
-              <p className="truncate text-xs text-muted-fg">{mode === "guest" ? "Chế độ dùng thử · Đăng nhập" : "Tài khoản cá nhân"}</p>
+              <p className="truncate text-sm font-medium text-sidebar-fg">{displayName || (mode === "guest" ? "Khách" : "Bạn")}</p>
+              <p className="truncate text-xs text-sidebar-muted">{mode === "guest" ? "Chế độ dùng thử · Đăng nhập" : "Tài khoản cá nhân"}</p>
             </div>
           )}
         </Link>
@@ -150,7 +150,7 @@ function GlobalSearch() {
             }}
             onFocus={() => setOpen(true)}
             placeholder="Tìm nhiệm vụ, mục tiêu, sự kiện…"
-            className="h-10 w-full rounded-[var(--radius-btn)] border border-transparent bg-card-muted pr-3 pl-9 text-sm placeholder:text-muted-fg focus:border-border focus:bg-card focus:outline-none"
+            className="h-10 w-full rounded-[var(--radius-btn)] border border-transparent bg-card-muted pr-3 pl-9 text-sm text-fg placeholder:text-muted-fg focus:border-border focus:bg-card focus:outline-none"
             aria-label="Tìm kiếm"
           />
         </label>
@@ -192,7 +192,7 @@ function RunningTimerChip() {
       href="/focus"
       className={cn(
         "tabular hidden items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold sm:flex",
-        state.phase === "focus" ? "bg-secondary text-secondary-fg" : "bg-accent/30 text-fg",
+        state.phase === "focus" ? "bg-secondary text-secondary-fg" : "bg-info-soft text-fg",
       )}
     >
       <span className={cn("size-2 rounded-full", state.status === "running" ? "animate-pulse bg-primary" : "bg-muted-fg")} />
@@ -223,7 +223,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
         <RunningTimerChip />
         <div className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1.5 text-sm font-semibold shadow-soft ring-1 ring-border" title="Chuỗi ngày học liên tiếp">
-          <Flame className={cn("size-4", derived.streak.activeToday ? "text-[#E07B4F]" : "text-muted-fg")} />
+          <Flame className={cn("size-4", derived.streak.activeToday ? "text-[#FF7036]" : "text-muted-fg")} />
           <span className="tabular">{derived.streak.current}</span>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1.5 text-sm font-semibold shadow-soft ring-1 ring-border" title="Số xu hiện có">
@@ -350,7 +350,7 @@ function MobileBottomNav({ onMore }: { onMore: () => void }) {
         );
       })}
       <button onClick={() => openTask()} className="flex items-center justify-center" aria-label="Thêm nhiệm vụ">
-        <span className="flex size-11 items-center justify-center rounded-full bg-primary-strong text-white shadow-pop dark:text-primary-fg">
+        <span className="flex size-11 items-center justify-center rounded-full bg-primary-strong text-primary-fg shadow-pop">
           <Plus className="size-5" />
         </span>
       </button>
@@ -399,13 +399,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 md:flex",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar transition-[width] duration-200 md:flex",
           collapsed ? "w-[76px]" : "w-64",
         )}
       >
         <div className={cn("flex h-16 items-center px-5", collapsed && "justify-center px-0")}>
           <Link href="/">
-            <Logo collapsed={collapsed} />
+            <Logo collapsed={collapsed} onDark />
           </Link>
         </div>
         <SidebarContent collapsed={collapsed} />
@@ -421,10 +421,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {drawer && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/35" onClick={() => setDrawer(false)} />
-          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 flex-col bg-card shadow-pop">
+          <aside className="animate-in absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar shadow-pop">
             <div className="flex h-16 items-center justify-between px-5">
-              <Logo />
-              <Button variant="ghost" size="icon-sm" onClick={() => setDrawer(false)} aria-label="Đóng menu">
+              <Logo onDark />
+              <Button variant="ghost" size="icon-sm" className="text-sidebar-fg hover:bg-sidebar-hover" onClick={() => setDrawer(false)} aria-label="Đóng menu">
                 <X />
               </Button>
             </div>

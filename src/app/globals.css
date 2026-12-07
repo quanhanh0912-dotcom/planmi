@@ -3,65 +3,81 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   Planmi Design System – Sage Green & Cream
-   Mọi màu sắc đều đi qua biến CSS để hỗ trợ sáng/tối.
+   Planmi Design System – Move Green · Signal Lime · Soft White
+   Màu phụ: Orange, Ice, Mint. Mọi màu đi qua biến CSS để hỗ trợ sáng/tối.
    ============================================================ */
 :root {
-  --bg: #f8f9f6;
+  --bg: #f7f9f7; /* Soft White */
   --card: #ffffff;
-  --card-muted: #f3f5f1;
-  --fg: #28352e;
-  --muted-fg: #66756b;
-  --border: #e5e9e4;
-  --border-strong: #cfd8d0;
+  --card-muted: #eef3ef;
+  --fg: #0f3b27; /* Move Green */
+  --muted-fg: #557064;
+  --border: #e1e9e3;
+  --border-strong: #c3d3c8;
 
-  --primary: #789b85; /* Sage Green – màu thương hiệu */
-  --primary-strong: #57785f; /* Dùng cho nút/chữ cần độ tương phản cao */
-  --primary-fg: #ffffff;
-  --secondary: #dce8de;
-  --secondary-fg: #2f4537;
-  --accent: #e8c98d;
-  --accent-fg: #5a4316;
+  --primary: #0f3b27; /* Move Green */
+  --primary-strong: #0f3b27;
+  --primary-fg: #92ff5f; /* Signal Lime trên nền xanh đậm */
+  --secondary: #cff1d2; /* Mint */
+  --secondary-fg: #0f3b27;
+  --accent: #92ff5f; /* Signal Lime */
+  --accent-fg: #0f3b27;
 
-  --danger: #c0574b;
-  --danger-soft: #f8e3e0;
-  --warning: #c98a2b;
-  --warning-soft: #fbefd9;
-  --info: #5b86a8;
-  --info-soft: #e1ecf4;
+  --danger: #d94a1c;
+  --danger-soft: #ffe4d9;
+  --warning: #ff7036; /* Orange */
+  --warning-soft: #ffe8de;
+  --info: #1f7f7a;
+  --info-soft: #bff2f0; /* Ice */
 
-  --ring: #789b8566;
-  --shadow: 0 1px 2px rgb(40 53 46 / 0.04), 0 2px 8px rgb(40 53 46 / 0.05);
-  --shadow-lg: 0 8px 30px rgb(40 53 46 / 0.12);
+  --sidebar: #0f3b27;
+  --sidebar-fg: #f7f9f7;
+  --sidebar-muted: #a8c4b3;
+  --sidebar-hover: #174b33;
+  --sidebar-active: #92ff5f;
+  --sidebar-active-fg: #0f3b27;
+  --sidebar-border: #1d5139;
+
+  --ring: #0f3b2740;
+  --shadow: 0 1px 2px rgb(15 59 39 / 0.05), 0 2px 8px rgb(15 59 39 / 0.05);
+  --shadow-lg: 0 8px 30px rgb(15 59 39 / 0.14);
 }
 
 .dark {
-  --bg: #121814;
-  --card: #1a221d;
-  --card-muted: #202a24;
-  --fg: #e4ebe6;
-  --muted-fg: #97a69c;
-  --border: #2a3630;
-  --border-strong: #3a4a41;
+  --bg: #08241a;
+  --card: #0f3b27;
+  --card-muted: #134430;
+  --fg: #f7f9f7;
+  --muted-fg: #a8c4b3;
+  --border: #1d5139;
+  --border-strong: #2a6648;
 
-  --primary: #8fb39b;
-  --primary-strong: #9cc2a8;
-  --primary-fg: #122017;
-  --secondary: #263a2e;
-  --secondary-fg: #cfe3d5;
-  --accent: #d9b673;
-  --accent-fg: #2b2008;
+  --primary: #92ff5f;
+  --primary-strong: #92ff5f;
+  --primary-fg: #0f3b27;
+  --secondary: #1b5a3b;
+  --secondary-fg: #cff1d2;
+  --accent: #92ff5f;
+  --accent-fg: #0f3b27;
 
-  --danger: #e07b6f;
-  --danger-soft: #3a2220;
-  --warning: #e0a94e;
-  --warning-soft: #3a2e17;
-  --info: #84aed0;
-  --info-soft: #1e2c38;
+  --danger: #ff8a5c;
+  --danger-soft: #4a2416;
+  --warning: #ff7036;
+  --warning-soft: #44271a;
+  --info: #bff2f0;
+  --info-soft: #164a46;
 
-  --ring: #8fb39b55;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.45);
+  --sidebar: #061c14;
+  --sidebar-fg: #f7f9f7;
+  --sidebar-muted: #8fae9d;
+  --sidebar-hover: #0f3b27;
+  --sidebar-active: #92ff5f;
+  --sidebar-active-fg: #0f3b27;
+  --sidebar-border: #134430;
+
+  --ring: #92ff5f55;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -86,6 +102,13 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-fg: var(--sidebar-active-fg);
+  --color-sidebar-border: var(--sidebar-border);
 
   --font-sans: var(--font-be-vietnam), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-num: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -130,6 +153,10 @@ body {
   width: 8px;
   height: 8px;
 }
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: var(--sidebar-border);
+  border-radius: 8px;
+}
 .scroll-soft::-webkit-scrollbar-thumb {
   background: var(--border-strong);
   border-radius: 8px;
@@ -167,8 +194,8 @@ body {
   --fc-classic-button-foreground: var(--fg);
   --fc-classic-primary: var(--primary);
   --fc-classic-primary-foreground: var(--primary-fg);
-  --fc-classic-highlight: color-mix(in srgb, var(--primary) 18%, transparent);
-  --fc-classic-today: color-mix(in srgb, var(--accent) 20%, transparent);
+  --fc-classic-highlight: color-mix(in srgb, var(--accent) 30%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--secondary) 45%, transparent);
   --fc-classic-now: var(--danger);
   --fc-classic-background: var(--card);
   --fc-classic-faint: color-mix(in srgb, var(--fg) 4%, transparent);

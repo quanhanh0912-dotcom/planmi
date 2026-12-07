@@ -224,10 +224,10 @@ export default function DashboardPage() {
       )}
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={<Flame />} label="Chuỗi ngày học" value={`${derived.streak.current} ngày`} hint={`Dài nhất: ${derived.streak.longest} ngày`} tone="#E07B4F" />
+        <Stat icon={<Flame />} label="Chuỗi ngày học" value={`${derived.streak.current} ngày`} hint={`Dài nhất: ${derived.streak.longest} ngày`} tone="#FF7036" />
         <Stat icon={<Coins />} label="Số xu" value={derived.coins.total} hint="1 xu mỗi 10 phút tập trung" tone="#C99A3B" />
-        <Stat icon={<TreePine />} label="Cây đã trồng" value={derived.treeCount} hint={`${trees.filter((t) => t.localDate === today).length} cây hôm nay`} tone="#789B85" />
-        <Stat icon={<Clock />} label="Tổng thời gian học" value={formatHoursShort(derived.totalFocusSeconds / 60)} hint={`${formatHoursShort(weekTotal)} trong 7 ngày qua`} tone="#5B86A8" />
+        <Stat icon={<TreePine />} label="Cây đã trồng" value={derived.treeCount} hint={`${trees.filter((t) => t.localDate === today).length} cây hôm nay`} tone="#2F9E5B" />
+        <Stat icon={<Clock />} label="Tổng thời gian học" value={formatHoursShort(derived.totalFocusSeconds / 60)} hint={`${formatHoursShort(weekTotal)} trong 7 ngày qua`} tone="#2A9D97" />
       </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
