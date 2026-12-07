@@ -165,7 +165,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       let p: Persistence;
       if (u && sb) {
         p = new SupabasePersistence(sb, u.id, (msg) =>
-          toast({ kind: "error", title: "Không thể đồng bộ dữ liệu", description: msg }),
+          toast({
+            kind: "error",
+            title: "Không thể đồng bộ dữ liệu",
+            description: /permission denied/i.test(msg)
+              ? "Supabase chưa cấp quyền cho bảng. Chạy supabase/migrations/0005_grants.sql trong SQL Editor rồi tải lại trang."
+              : msg,
+          }),
         );
         setUser(toAppUser(u));
         setMode("account");
