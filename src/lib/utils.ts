@@ -115,7 +115,8 @@ export function formatClock(totalSeconds: number): string {
 
 // ---------- Kỳ kế hoạch ----------
 
-export const LEVELS: GoalLevel[] = ["year", "quarter", "month", "week", "day"];
+// Planmi không dùng cấp quý (kiểu "quarter" vẫn giữ để tương thích dữ liệu cũ)
+export const LEVELS: GoalLevel[] = ["year", "month", "week", "day"];
 
 export const LEVEL_LABEL: Record<GoalLevel, string> = {
   year: "Năm",

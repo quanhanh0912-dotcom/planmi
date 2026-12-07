@@ -192,7 +192,7 @@ export default function PlannerPage() {
     <div>
       <PageHeader
         title="Kế hoạch"
-        description="Đặt mục tiêu lớn và chia nhỏ: năm → quý → tháng → tuần → ngày → nhiệm vụ."
+        description="Đặt mục tiêu lớn và chia nhỏ: năm → tháng → tuần → ngày → nhiệm vụ."
         actions={
           <Button onClick={() => openGoal({ initial: level ? { level, periodStart: ps, dueDate: periodEnd(level, ps) } : undefined })}>
             <Plus /> Mục tiêu mới

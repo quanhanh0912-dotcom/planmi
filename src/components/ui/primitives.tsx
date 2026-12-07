@@ -14,17 +14,30 @@ export function CardHeader({
   action,
   className,
   subtitle,
+  tone,
 }: {
   title: ReactNode;
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
   subtitle?: ReactNode;
+  /** Màu nhấn: hiển thị icon trong ô tròn màu nhạt */
+  tone?: string;
 }) {
   return (
     <div className={cn("flex items-center justify-between gap-3 px-5 pt-4 pb-3", className)}>
-      <div className="flex min-w-0 items-center gap-2">
-        {icon && <span className="text-primary [&_svg]:size-[18px]">{icon}</span>}
+      <div className={cn("flex min-w-0 items-center", tone ? "gap-3" : "gap-2")}>
+        {icon &&
+          (tone ? (
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-[12px] [&_svg]:size-[18px]"
+              style={{ background: `color-mix(in srgb, ${tone} 16%, transparent)`, color: tone }}
+            >
+              {icon}
+            </span>
+          ) : (
+            <span className="text-primary [&_svg]:size-[18px]">{icon}</span>
+          ))}
         <div className="min-w-0">
           <h2 className="truncate text-[15px] font-semibold">{title}</h2>
           {subtitle && <p className="truncate text-xs text-muted-fg">{subtitle}</p>}

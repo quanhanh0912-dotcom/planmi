@@ -64,8 +64,7 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
         collapsed && "justify-center px-0 py-2.5",
       )}
     >
-      {/* Theo thiết kế: chỉ mục đang mở hiện icon; khi thu gọn luôn hiện icon */}
-      <Icon className={cn("size-[17px] shrink-0", !collapsed && !active && "invisible")} />
+      <Icon className={cn("size-[18px] shrink-0", active ? "text-sidebar-active-fg" : "text-sidebar-muted group-hover:text-sidebar-fg")} />
       {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
     </Link>
   );

@@ -19,7 +19,7 @@ function Ring({ progress, size, stroke, color }: { progress: number; size: numbe
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <svg width={size} height={size} className="-rotate-90" aria-hidden>
+    <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90" aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--secondary)" strokeWidth={stroke} fill="none" />
       <circle
         cx={size / 2}
@@ -207,7 +207,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
     else f.finish();
   };
 
-  const size = compact ? 200 : 300;
+  const size = compact ? 250 : 400;
 
   return (
     <div
@@ -237,11 +237,11 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      <div className="relative my-5" style={{ width: size, height: size }}>
-        <Ring progress={isFocus ? growth : f.progress} size={size} stroke={compact ? 8 : 10} color={isFocus ? "var(--primary)" : "var(--accent)"} />
+      <div className="relative my-6 max-w-[86vw]" style={{ width: size, aspectRatio: "1" }}>
+        <Ring progress={isFocus ? growth : f.progress} size={size} stroke={compact ? 10 : 14} color={isFocus ? "var(--primary)" : "var(--accent)"} />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <Plant species={state.seed} stage={isFocus ? stage : 3} className={compact ? "size-20" : "size-32"} />
-          <p className={cn("tabular font-semibold tracking-tight", compact ? "text-4xl" : "text-6xl")}>{formatClock(shown / 1000)}</p>
+          <Plant species={state.seed} stage={isFocus ? stage : 3} className={compact ? "size-24" : "size-40"} />
+          <p className={cn("tabular font-semibold tracking-tight", compact ? "text-5xl" : "text-7xl")}>{formatClock(shown / 1000)}</p>
           <p className="mt-1 text-xs text-muted-fg">
             {phaseLabel}
             {isFocus && !idle && ` · ${STAGE_LABEL[stage]}`}

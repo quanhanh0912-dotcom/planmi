@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, CheckSquare, Flame, Plus, Sprout, Timer } from "lucide-react";
+import { BarChart3, CalendarRange, CheckSquare, Flame, Plus, Sprout, Target, Timer } from "lucide-react";
 import { useStore } from "@/store/store";
 import { useQuickCreate } from "@/components/layout/quick-create";
 import { Card, CardHeader, EmptyState, Input, Progress } from "@/components/ui/primitives";
@@ -17,7 +16,9 @@ import { lastNDays, comparePriority, tasksForDay } from "@/lib/logic";
 import { newTask } from "@/lib/defaults";
 import type { GoalLevel } from "@/lib/types";
 
-function GoalLevelCard({ level }: { level: GoalLevel }) {
+const TONE = { green: "#2F9E5B", amber: "#E0A100", teal: "#1F9C96", orange: "#FF7036", lime: "#4FAE24" };
+
+function GoalLevelCard({ level, tone }: { level: GoalLevel; tone: string }) {
   const { data, today, derived } = useStore();
   const { openGoal } = useQuickCreate();
   const ps = periodStartOf(level, parseDay(today), data.profile.weekStartsOn);
@@ -28,9 +29,11 @@ function GoalLevelCard({ level }: { level: GoalLevel }) {
       <CardHeader
         title={`Mục tiêu ${LEVEL_LABEL[level].toLowerCase()}`}
         subtitle={periodLabel(level, ps)}
+        icon={level === "month" ? <CalendarRange /> : <Target />}
+        tone={tone}
         action={
           goals.length ? (
-            <span className="tabular text-lg font-bold">{Math.round(avg * 100)}%</span>
+            <span className="tabular text-lg font-bold" style={{ color: tone }}>{Math.round(avg * 100)}%</span>
           ) : (
             <Button variant="ghost" size="icon-sm" aria-label="Thêm mục tiêu" onClick={() => openGoal({ initial: { level, periodStart: ps } })}>
               <Plus />
@@ -39,7 +42,7 @@ function GoalLevelCard({ level }: { level: GoalLevel }) {
         }
       />
       <div className="px-5 pb-5">
-        <Progress value={avg} />
+        <Progress value={avg} color={tone} />
         {goals.length ? (
           <ul className="mt-3 space-y-1.5">
             {goals.slice(0, 3).map((g) => {
@@ -99,6 +102,7 @@ function TodayTasks() {
       <CardHeader
         title="Nhiệm vụ hôm nay"
         icon={<CheckSquare />}
+        tone={TONE.green}
         subtitle={tasks.length ? `${done}/${tasks.length} đã hoàn thành` : undefined}
         action={
           <Link href="/tasks" className="text-xs text-muted-fg hover:text-fg">
@@ -106,7 +110,7 @@ function TodayTasks() {
           </Link>
         }
       />
-      {tasks.length > 0 && <Progress value={tasks.length ? done / tasks.length : 0} className="mx-5 mb-2 h-1.5 w-auto" />}
+      {tasks.length > 0 && <Progress value={tasks.length ? done / tasks.length : 0} color={TONE.green} className="mx-5 mb-2 h-1.5 w-auto" />}
       <div className="max-h-80 flex-1 overflow-y-auto px-2">
         {tasks.length === 0 ? (
           <EmptyState icon={<Sprout />} title="Hôm nay chưa có nhiệm vụ" description="Thêm một việc nhỏ để bắt đầu ngày mới thật nhẹ nhàng." className="py-6" />
@@ -133,8 +137,7 @@ function TodayTasks() {
 }
 
 export default function DashboardPage() {
-  const { data, today, tz, derived, displayName, mode } = useStore();
-  const router = useRouter();
+  const { data, today, tz, derived, displayName } = useStore();
   const [hour, setHour] = useState(9);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -153,47 +156,57 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Lời chào + streak + mục tiêu hôm nay */}
-      <Card className="flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-7">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-tight">
-            {greeting(hour)}
-            {displayName ? `, ${displayName}` : ""}!
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-fg">{quote}</p>
-          <p className="mt-1 text-xs text-muted-fg">{capitalize(fmt(today, "EEEE, dd/MM/yyyy"))}</p>
-        </div>
-        <div className="flex shrink-0 gap-3">
-          <div className="flex min-w-32 flex-col justify-between rounded-[14px] bg-card-muted px-4 py-3">
-            <p className="text-sm font-medium">Chuỗi ngày</p>
-            <p className="tabular mt-2 flex items-center gap-1.5 text-3xl font-bold">
-              <Flame className={derived.streak.activeToday ? "size-7 text-[#FF7036]" : "size-7 text-muted-fg"} />
-              {derived.streak.current}
-            </p>
-            <p className="text-[11px] text-muted-fg">Dài nhất {derived.streak.longest} ngày</p>
+      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0F3B27] via-[#134A31] to-[#1D6B45] p-6 text-white shadow-pop md:p-8">
+        <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-[#92FF5F]/20 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-[#FFC700]/15 blur-3xl" />
+        <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="hidden size-20 shrink-0 place-items-center rounded-[20px] bg-white/10 ring-1 ring-white/10 sm:grid">
+              <Plant species="oak" stage={2} className="size-16" />
+            </div>
+            <div className="min-w-0">
+              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/85">
+                {capitalize(fmt(today, "EEEE, dd/MM/yyyy"))}
+              </span>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-tight">
+                {greeting(hour)}
+                {displayName ? `, ${displayName}` : ""}! 🌱
+              </h1>
+              <p className="mt-1.5 text-sm text-white/75">{quote}</p>
+            </div>
           </div>
-          <div className="flex min-w-32 flex-col justify-between rounded-[14px] bg-card-muted px-4 py-3">
-            <p className="text-sm font-medium">Mục tiêu hôm nay</p>
-            <p className="tabular mt-2 text-3xl font-bold">{todayPct}%</p>
-            <p className="text-[11px] text-muted-fg">
-              {doneToday}/{todayTasks.length} nhiệm vụ
-            </p>
+          <div className="flex shrink-0 gap-3">
+            <div className="flex min-w-36 flex-col justify-between rounded-[16px] bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur-sm">
+              <p className="text-sm font-medium text-white/85">Chuỗi ngày</p>
+              <p className="tabular mt-2 flex items-center gap-1.5 text-3xl font-bold">
+                <Flame className={derived.streak.activeToday ? "size-7 fill-[#FF7036]/30 text-[#FF7036]" : "size-7 text-white/50"} />
+                {derived.streak.current}
+              </p>
+              <p className="text-[11px] text-white/65">Dài nhất {derived.streak.longest} ngày</p>
+            </div>
+            <div className="flex min-w-36 items-center gap-3 rounded-[16px] bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur-sm">
+              <svg viewBox="0 0 36 36" className="size-14 -rotate-90" aria-hidden>
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="4" />
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#92FF5F" strokeWidth="4" strokeLinecap="round" strokeDasharray={94.25} strokeDashoffset={94.25 * (1 - todayPct / 100)} className="transition-[stroke-dashoffset] duration-500" />
+              </svg>
+              <div>
+                <p className="text-sm font-medium text-white/85">Mục tiêu hôm nay</p>
+                <p className="tabular text-2xl font-bold">{todayPct}%</p>
+                <p className="text-[11px] text-white/65">
+                  {doneToday}/{todayTasks.length} nhiệm vụ
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </Card>
-
-      {mode === "guest" && (
-        <div className="flex flex-col gap-2 rounded-[12px] bg-secondary/60 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p>Bạn đang dùng thử – dữ liệu lưu trên trình duyệt này. Đăng ký để lưu tiến trình và đồng bộ mọi thiết bị.</p>
-          <Button size="sm" onClick={() => router.push("/register")}>Tạo tài khoản</Button>
-        </div>
-      )}
+      </section>
 
       {/* Nhiệm vụ hôm nay | Mục tiêu tháng + tuần */}
       <section className="grid gap-5 md:grid-cols-2">
         <TodayTasks />
         <div className="flex flex-col gap-5">
-          <GoalLevelCard level="month" />
-          <GoalLevelCard level="week" />
+          <GoalLevelCard level="month" tone={TONE.amber} />
+          <GoalLevelCard level="week" tone={TONE.teal} />
         </div>
       </section>
 
@@ -203,6 +216,7 @@ export default function DashboardPage() {
           <CardHeader
             title="Thời gian học"
             icon={<BarChart3 />}
+            tone={TONE.orange}
             subtitle={`Hôm nay ${Math.round(todayMin)}/${data.profile.dailyGoalMinutes} phút · 7 ngày: ${formatHoursShort(weekTotal)} · tổng: ${formatHoursShort(derived.totalFocusSeconds / 60)}`}
           />
           <div className="px-3 pb-4">
@@ -210,7 +224,7 @@ export default function DashboardPage() {
           </div>
         </Card>
         <Card>
-          <CardHeader title="Tập trung" icon={<Timer />} action={<Link href="/focus" className="text-xs text-muted-fg hover:text-fg">Mở rộng →</Link>} />
+          <CardHeader title="Tập trung" icon={<Timer />} tone={TONE.green} action={<Link href="/focus" className="text-xs text-muted-fg hover:text-fg">Mở rộng →</Link>} />
           <div className="px-5 pb-5">
             <FocusTimer compact />
           </div>
@@ -222,17 +236,20 @@ export default function DashboardPage() {
         <CardHeader
           title="Khu vườn của bạn"
           icon={<Sprout />}
+          tone={TONE.lime}
           subtitle={`${derived.treeCount} cây · ${trees.filter((t) => t.localDate === today).length} cây hôm nay`}
         />
         <div className="px-5 pb-5">
-          <div className="relative flex min-h-44 flex-wrap items-end gap-1 overflow-hidden rounded-[14px] bg-gradient-to-b from-info-soft/60 via-secondary/40 to-secondary px-4 pt-6 pb-2">
+          <div className="relative flex min-h-48 flex-wrap items-end gap-1 overflow-hidden rounded-[16px] bg-gradient-to-b from-[#DFF7F5] via-[#EAF9EC] to-[#CFF1D2] px-4 pt-10 pb-3 dark:from-[#0b2f22] dark:via-[#0f3b27] dark:to-[#155034]">
+            <div aria-hidden className="absolute top-4 right-6 size-10 rounded-full bg-[#FFC700] shadow-[0_0_40px_10px_rgba(255,199,0,0.35)] dark:bg-[#FFC700]/80" />
+            <div aria-hidden className="absolute inset-x-0 bottom-0 h-4 bg-[#9ED98A]/60 dark:bg-[#1D6B45]/60" />
             {trees.length === 0 ? (
-              <div className="flex w-full items-center gap-4 pb-4">
+              <div className="relative flex w-full items-center gap-4 pb-4">
                 <Plant species="oak" stage={0} className="size-16" />
                 <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
               </div>
             ) : (
-              trees.slice(0, 40).map((t) => <Plant key={t.id} species={t.plantedSpecies!} stage={3} className="size-14" />)
+              trees.slice(0, 40).map((t) => <Plant key={t.id} species={t.plantedSpecies!} stage={3} className="relative size-14" />)
             )}
           </div>
         </div>
