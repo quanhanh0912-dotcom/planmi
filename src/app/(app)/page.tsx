@@ -33,7 +33,7 @@ function GoalLevelCard({ level, tone }: { level: GoalLevel; tone: string }) {
         tone={tone}
         action={
           goals.length ? (
-            <span className="tabular text-lg font-bold" style={{ color: tone }}>{Math.round(avg * 100)}%</span>
+            <span className="tabular text-2xl font-extrabold" style={{ color: tone }}>{Math.round(avg * 100)}%</span>
           ) : (
             <Button variant="ghost" size="icon-sm" aria-label="Thêm mục tiêu" onClick={() => openGoal({ initial: { level, periodStart: ps } })}>
               <Plus />
@@ -49,10 +49,10 @@ function GoalLevelCard({ level, tone }: { level: GoalLevel; tone: string }) {
               const info = derived.progress.get(g.id);
               return (
                 <li key={g.id}>
-                  <button onClick={() => openGoal({ goal: g })} className="flex w-full items-center gap-2 text-left text-sm hover:text-primary-strong">
+                  <button onClick={() => openGoal({ goal: g })} className="flex w-full items-center gap-2.5 text-left text-[15px] hover:text-primary-strong">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: g.color }} />
                     <span className={`flex-1 truncate ${info?.complete ? "text-muted-fg line-through" : ""}`}>{g.title}</span>
-                    <span className="tabular text-xs text-muted-fg">{Math.round((info?.progress ?? 0) * 100)}%</span>
+                    <span className="tabular text-sm font-medium text-muted-fg">{Math.round((info?.progress ?? 0) * 100)}%</span>
                   </button>
                 </li>
               );
@@ -66,7 +66,7 @@ function GoalLevelCard({ level, tone }: { level: GoalLevel; tone: string }) {
             )}
           </ul>
         ) : (
-          <button onClick={() => openGoal({ initial: { level, periodStart: ps } })} className="mt-3 text-sm text-muted-fg hover:text-fg">
+          <button onClick={() => openGoal({ initial: { level, periodStart: ps } })} className="mt-3 text-[15px] text-muted-fg hover:text-fg">
             + Đặt mục tiêu cho {LEVEL_LABEL[level].toLowerCase()} này
           </button>
         )}
@@ -105,12 +105,12 @@ function TodayTasks() {
         tone={TONE.green}
         subtitle={tasks.length ? `${done}/${tasks.length} đã hoàn thành` : undefined}
         action={
-          <Link href="/tasks" className="text-xs text-muted-fg hover:text-fg">
+          <Link href="/tasks" className="text-sm font-medium text-muted-fg hover:text-fg">
             Tất cả →
           </Link>
         }
       />
-      {tasks.length > 0 && <Progress value={tasks.length ? done / tasks.length : 0} color={TONE.green} className="mx-5 mb-2 h-1.5 w-auto" />}
+      {tasks.length > 0 && <Progress value={tasks.length ? done / tasks.length : 0} color={TONE.green} className="mx-5 mb-2 h-2 w-auto" />}
       <div className="max-h-80 flex-1 overflow-y-auto px-2">
         {tasks.length === 0 ? (
           <EmptyState icon={<Sprout />} title="Hôm nay chưa có nhiệm vụ" description="Thêm một việc nhỏ để bắt đầu ngày mới thật nhẹ nhàng." className="py-6" />
@@ -156,43 +156,43 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5">
       {/* Lời chào + streak + mục tiêu hôm nay */}
-      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0F3B27] via-[#134A31] to-[#1D6B45] p-6 text-white shadow-pop md:p-8">
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-[#92FF5F]/20 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-[#FFC700]/15 blur-3xl" />
+      <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-br from-[#FFC700] via-[#FFD43B] to-[#FFE58A] p-6 text-[#0F3B27] shadow-pop md:p-8">
+        <div aria-hidden className="pointer-events-none absolute -top-16 -right-10 size-64 rounded-full bg-white/50 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 left-1/3 size-56 rounded-full bg-[#FF7036]/20 blur-3xl" />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="hidden size-20 shrink-0 place-items-center rounded-[20px] bg-white/10 ring-1 ring-white/10 sm:grid">
+            <div className="hidden size-20 shrink-0 place-items-center rounded-[20px] bg-white/45 ring-1 ring-white/60 sm:grid">
               <Plant species="oak" stage={2} className="size-16" />
             </div>
             <div className="min-w-0">
-              <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/85">
+              <span className="inline-flex rounded-full bg-[#0F3B27] px-3 py-1 text-xs font-semibold text-white">
                 {capitalize(fmt(today, "EEEE, dd/MM/yyyy"))}
               </span>
               <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-tight">
                 {greeting(hour)}
                 {displayName ? `, ${displayName}` : ""}! 🌱
               </h1>
-              <p className="mt-1.5 text-sm text-white/75">{quote}</p>
+              <p className="mt-1.5 text-[15px] font-medium text-[#0F3B27]/75">{quote}</p>
             </div>
           </div>
           <div className="flex shrink-0 gap-3">
-            <div className="flex min-w-36 flex-col justify-between rounded-[16px] bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur-sm">
-              <p className="text-sm font-medium text-white/85">Chuỗi ngày</p>
+            <div className="flex min-w-36 flex-col justify-between rounded-[16px] bg-white/55 px-4 py-3 ring-1 ring-white/70 backdrop-blur-sm">
+              <p className="text-sm font-semibold text-[#0F3B27]/80">Chuỗi ngày</p>
               <p className="tabular mt-2 flex items-center gap-1.5 text-3xl font-bold">
-                <Flame className={derived.streak.activeToday ? "size-7 fill-[#FF7036]/30 text-[#FF7036]" : "size-7 text-white/50"} />
+                <Flame className={derived.streak.activeToday ? "size-7 fill-[#FF7036]/30 text-[#FF7036]" : "size-7 text-[#0F3B27]/40"} />
                 {derived.streak.current}
               </p>
-              <p className="text-[11px] text-white/65">Dài nhất {derived.streak.longest} ngày</p>
+              <p className="text-xs text-[#0F3B27]/65">Dài nhất {derived.streak.longest} ngày</p>
             </div>
-            <div className="flex min-w-36 items-center gap-3 rounded-[16px] bg-white/10 px-4 py-3 ring-1 ring-white/10 backdrop-blur-sm">
+            <div className="flex min-w-36 items-center gap-3 rounded-[16px] bg-white/55 px-4 py-3 ring-1 ring-white/70 backdrop-blur-sm">
               <svg viewBox="0 0 36 36" className="size-14 -rotate-90" aria-hidden>
-                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="4" />
-                <circle cx="18" cy="18" r="15" fill="none" stroke="#92FF5F" strokeWidth="4" strokeLinecap="round" strokeDasharray={94.25} strokeDashoffset={94.25 * (1 - todayPct / 100)} className="transition-[stroke-dashoffset] duration-500" />
+                <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(15,59,39,0.12)" strokeWidth="4" />
+                <circle cx="18" cy="18" r="15" fill="none" stroke="#0F3B27" strokeWidth="4" strokeLinecap="round" strokeDasharray={94.25} strokeDashoffset={94.25 * (1 - todayPct / 100)} className="transition-[stroke-dashoffset] duration-500" />
               </svg>
               <div>
-                <p className="text-sm font-medium text-white/85">Mục tiêu hôm nay</p>
+                <p className="text-sm font-semibold text-[#0F3B27]/80">Mục tiêu hôm nay</p>
                 <p className="tabular text-2xl font-bold">{todayPct}%</p>
-                <p className="text-[11px] text-white/65">
+                <p className="text-xs text-[#0F3B27]/65">
                   {doneToday}/{todayTasks.length} nhiệm vụ
                 </p>
               </div>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
           </div>
         </Card>
         <Card>
-          <CardHeader title="Tập trung" icon={<Timer />} tone={TONE.green} action={<Link href="/focus" className="text-xs text-muted-fg hover:text-fg">Mở rộng →</Link>} />
+          <CardHeader title="Tập trung" icon={<Timer />} tone={TONE.green} action={<Link href="/focus" className="text-sm font-medium text-muted-fg hover:text-fg">Mở rộng →</Link>} />
           <div className="px-5 pb-5">
             <FocusTimer compact />
           </div>

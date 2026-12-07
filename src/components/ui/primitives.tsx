@@ -25,22 +25,22 @@ export function CardHeader({
   tone?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-3 px-5 pt-4 pb-3", className)}>
+    <div className={cn("flex items-center justify-between gap-3 px-5 pt-5 pb-3", className)}>
       <div className={cn("flex min-w-0 items-center", tone ? "gap-3" : "gap-2")}>
         {icon &&
           (tone ? (
             <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-[12px] [&_svg]:size-[18px]"
+              className="flex size-11 shrink-0 items-center justify-center rounded-[14px] [&_svg]:size-[22px]"
               style={{ background: `color-mix(in srgb, ${tone} 16%, transparent)`, color: tone }}
             >
               {icon}
             </span>
           ) : (
-            <span className="text-primary [&_svg]:size-[18px]">{icon}</span>
+            <span className="text-primary [&_svg]:size-5">{icon}</span>
           ))}
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-semibold">{title}</h2>
-          {subtitle && <p className="truncate text-xs text-muted-fg">{subtitle}</p>}
+          <h2 className="truncate text-lg leading-tight font-bold">{title}</h2>
+          {subtitle && <p className="mt-0.5 truncate text-sm text-muted-fg">{subtitle}</p>}
         </div>
       </div>
       {action}
@@ -205,7 +205,7 @@ export function EmptyState({ icon, title, description, action, className }: { ic
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-10 text-center", className)}>
       {icon && <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-secondary text-secondary-fg [&_svg]:size-6">{icon}</div>}
-      <p className="font-medium">{title}</p>
+      <p className="text-[17px] font-bold">{title}</p>
       {description && <p className="mt-1 max-w-sm text-sm text-muted-fg">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -216,8 +216,8 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-fg">{description}</p>}
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight sm:text-[32px]">{title}</h1>
+        {description && <p className="mt-1.5 text-[15px] text-muted-fg">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

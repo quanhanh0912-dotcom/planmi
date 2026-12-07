@@ -229,7 +229,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
               key={m}
               disabled={!idle}
               onClick={() => f.setMode(m)}
-              className={cn("rounded-full px-2.5 py-1 text-xs", state.mode === m ? "bg-secondary font-medium text-secondary-fg" : "text-muted-fg hover:text-fg disabled:opacity-50")}
+              className={cn(compact ? "rounded-full px-3 py-1.5 text-sm" : "rounded-full px-2.5 py-1 text-xs", state.mode === m ? "bg-secondary font-medium text-secondary-fg" : "text-muted-fg hover:text-fg disabled:opacity-50")}
             >
               {MODE_LABEL[m]}
             </button>
@@ -242,7 +242,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <Plant species={state.seed} stage={isFocus ? stage : 3} className={compact ? "size-24" : "size-40"} />
           <p className={cn("tabular font-semibold tracking-tight", compact ? "text-5xl" : "text-7xl")}>{formatClock(shown / 1000)}</p>
-          <p className="mt-1 text-xs text-muted-fg">
+          <p className={cn("mt-1 text-muted-fg", compact ? "text-sm" : "text-xs")}>
             {phaseLabel}
             {isFocus && !idle && ` · ${STAGE_LABEL[stage]}`}
           </p>

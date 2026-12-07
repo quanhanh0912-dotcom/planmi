@@ -11,8 +11,8 @@ export function FocusChart({ data, goal }: { data: { day: string; minutes: numbe
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} margin={{ top: 8, right: 4, left: -20, bottom: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke="var(--border)" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-fg)", fontSize: 12 }} />
-          <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--muted-fg)", fontSize: 11 }} domain={[0, Math.ceil(max / 30) * 30 || 30]} allowDecimals={false} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-fg)", fontSize: 13 }} />
+          <YAxis tickLine={false} axisLine={false} tick={{ fill: "var(--muted-fg)", fontSize: 12 }} domain={[0, Math.ceil(max / 30) * 30 || 30]} allowDecimals={false} />
           <Tooltip
             cursor={{ fill: "var(--card-muted)" }}
             content={({ active, payload }) => {

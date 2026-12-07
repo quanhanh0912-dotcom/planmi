@@ -33,7 +33,7 @@ export function TaskRow({ task, onOpen, compact = false, extra }: { task: Task; 
       <Checkbox checked={done} onChange={(v) => setTaskStatus(task, v ? "done" : "todo")} label={`Hoàn thành ${task.title}`} className="mt-0.5" />
       <span className="mt-1.5 h-3 w-1 shrink-0 rounded-full" style={{ background: task.color }} />
       <div className="min-w-0 flex-1">
-        <p className={cn("text-sm leading-snug", done && "text-muted-fg line-through")}>{task.title}</p>
+        <p className={cn(compact ? "text-[15px] font-medium leading-snug" : "text-sm leading-snug", done && "text-muted-fg line-through")}>{task.title}</p>
         {!compact || task.dueDate || task.subtasks.length ? (
           <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-fg">
             {task.dueDate && (
