@@ -94,6 +94,7 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
 function GlobalSearch() {
   const { data } = useStore();
   const { openTask, openGoal, openEvent } = useQuickCreate();
+  const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const results = useMemo(() => {
@@ -104,8 +105,11 @@ function GlobalSearch() {
       ...data.tasks.filter((t) => match(t.title, t.notes, t.labels.join(" "))).slice(0, 6).map((t) => ({ kind: "Nhiệm vụ", id: t.id, title: t.title, go: () => openTask({ task: t }) })),
       ...data.goals.filter((g) => match(g.title, g.description)).slice(0, 4).map((g) => ({ kind: `Mục tiêu ${LEVEL_LABEL[g.level].toLowerCase()}`, id: g.id, title: g.title, go: () => openGoal({ goal: g }) })),
       ...data.events.filter((e) => match(e.title, e.notes)).slice(0, 4).map((e) => ({ kind: "Sự kiện", id: e.id, title: e.title, go: () => openEvent({ event: e }) })),
+      ...data.notes.filter((n) => match(n.title, n.plainText, n.labels.join(" "), n.folder)).slice(0, 5).map((n) => ({ kind: "Ghi chú", id: n.id, title: n.title || n.plainText.slice(0, 60) || "Ghi chú chưa đặt tên", go: () => router.push(`/notes?id=${n.id}`) })),
+      ...data.library.filter((d) => match(d.title, d.fileName, d.notes, d.labels.join(" "), d.folder)).slice(0, 5).map((d) => ({ kind: "Tài liệu", id: d.id, title: d.title, go: () => router.push(`/library?id=${d.id}`) })),
+      ...data.habits.filter((h) => !h.archived && match(h.title, h.description)).slice(0, 3).map((h) => ({ kind: "Thói quen", id: h.id, title: `${h.icon} ${h.title}`, go: () => router.push("/habits") })),
     ];
-  }, [q, data, openTask, openGoal, openEvent]);
+  }, [q, data, openTask, openGoal, openEvent, router]);
 
   return (
     <Popover

@@ -5,6 +5,8 @@ import { expandEvents } from "@/lib/logic";
 import { useStore } from "@/store/store";
 import { useToast } from "@/components/ui/toast";
 import { playChime } from "@/lib/audio";
+import { doneOn, indexLogs, isScheduled, weekStartKey } from "@/lib/habits";
+import { addDaysKey } from "@/lib/utils";
 
 const FIRED_KEY = "planmi:reminders:fired";
 
@@ -50,7 +52,7 @@ export function useUpcoming(): UpcomingItem[] {
 
 /** Bộ hẹn giờ nhắc nhở: hiện thông báo khi đến giờ sự kiện / khung giờ nhiệm vụ */
 export function useReminderScheduler() {
-  const { data, ready } = useStore();
+  const { data, ready, today, tz } = useStore();
   const toast = useToast();
 
   useEffect(() => {
@@ -95,6 +97,21 @@ export function useReminderScheduler() {
         const s = new Date(t.scheduledStart).getTime();
         if (now >= s && now - s < 10 * 60000) fire(`t:${t.id}:${s}`, `⏰ Đến giờ: ${t.title}`, "Bắt đầu phiên tập trung cho nhiệm vụ này nhé!");
       }
+      // Nhắc thói quen chưa hoàn thành khi đến giờ đã đặt
+      const hm = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(now));
+      const toMin = (x: string) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+      const idx = indexLogs(data.habitLogs);
+      for (const h of data.habits) {
+        if (h.archived || !h.reminderTime || !isScheduled(h, today) || doneOn(idx, h, today)) continue;
+        if (h.frequency === "weekly") {
+          const ws = weekStartKey(today, data.profile.weekStartsOn);
+          let n = 0;
+          for (let i = 0; i < 7; i++) if (doneOn(idx, h, addDaysKey(ws, i))) n++;
+          if (n >= h.timesPerWeek) continue;
+        }
+        const diff = toMin(hm) - toMin(h.reminderTime);
+        if (diff >= 0 && diff < 10) fire(`h:${h.id}:${today}`, `${h.icon} ${h.title}`, "Đến giờ duy trì thói quen rồi, check-in ngay nhé!");
+      }
       if (changed) {
         // dọn các mục cũ hơn 3 ngày
         for (const [k, v] of Object.entries(fired)) if (now - v > 3 * 86400000) delete fired[k];
@@ -104,5 +121,5 @@ export function useReminderScheduler() {
     check();
     const id = setInterval(check, 30_000);
     return () => clearInterval(id);
-  }, [data.events, data.tasks, data.profile.soundEnabled, ready, toast]);
+  }, [data.events, data.tasks, data.habits, data.habitLogs, data.profile.soundEnabled, data.profile.weekStartsOn, today, tz, ready, toast]);
 }

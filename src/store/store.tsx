@@ -24,6 +24,7 @@ import {
 } from "@/lib/logic";
 import { dateKey, nextOccurrence, nowISO, parseDay, toDayKey, uid } from "@/lib/utils";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
+import { deleteFile, migrateGuestFiles } from "@/lib/files";
 import { useToast } from "@/components/ui/toast";
 import {
   GUEST_KEY,
@@ -169,12 +170,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Chuyển dữ liệu dùng thử sang tài khoản mới
       if (p.kind === "account") {
         const guest = readGuestState();
-        if (guest && guestHasData(guest) && !guestHasData(state)) {
-          const merged: DataState = { ...guest, profile: { ...guest.profile, displayName: state.profile.displayName || guest.profile.displayName } };
+        if (guest && guestHasData(guest) && !guestHasData(state) && u) {
+          let merged: DataState = { ...guest, profile: { ...guest.profile, displayName: state.profile.displayName || guest.profile.displayName } };
+          const movedFiles = await migrateGuestFiles(merged.library, u.id);
+          if (movedFiles.length) {
+            const byId = new Map(movedFiles.map((x) => [x.id, x]));
+            merged = { ...merged, library: merged.library.map((x) => byId.get(x.id) ?? x) };
+          }
           await p.apply({ type: "bulk", state: merged }, merged);
           window.localStorage.removeItem(GUEST_KEY);
           state = merged;
           toast({ kind: "success", title: "Đã lưu tiến trình dùng thử vào tài khoản của bạn" });
+        }
+        if (p instanceof SupabasePersistence && p.missingTables.length) {
+          toast({
+            kind: "error",
+            title: "Cần cập nhật cơ sở dữ liệu",
+            description: "Hãy chạy file supabase/migrations/0002_phase2.sql trong Supabase SQL Editor để dùng Thói quen, Ghi chú và Tài liệu.",
+          });
         }
         if (!state.profile.displayName && u) {
           state = { ...state, profile: { ...state.profile, displayName: toAppUser(u).name } };
@@ -248,7 +261,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const goals = next.goals.map((g) => (g.parentId === id ? { ...g, parentId: null, updatedAt: nowISO() } : g));
         tasks.filter((t, i) => t !== next.tasks[i]).forEach((t) => ops.push({ type: "upsert", coll: "tasks", item: t }));
         goals.filter((g, i) => g !== next.goals[i]).forEach((g) => ops.push({ type: "upsert", coll: "goals", item: g }));
-        next = { ...next, tasks, goals };
+        const notes = next.notes.map((n) => (n.goalId === id ? { ...n, goalId: null, updatedAt: nowISO() } : n));
+        notes.filter((n, i) => n !== next.notes[i]).forEach((n) => ops.push({ type: "upsert", coll: "notes", item: n }));
+        next = { ...next, tasks, goals, notes };
+      }
+      if (coll === "tasks") {
+        const library = next.library.map((d) => (d.taskId === id ? { ...d, taskId: null, updatedAt: nowISO() } : d));
+        library.filter((d, i) => d !== next.library[i]).forEach((d) => ops.push({ type: "upsert", coll: "library", item: d }));
+        next = { ...next, library };
+      }
+      if (coll === "habits") {
+        // Nhật ký của thói quen bị xóa theo (Supabase tự xóa qua khóa ngoại)
+        const logs = next.habitLogs.filter((l) => l.habitId === id);
+        next = { ...next, habitLogs: next.habitLogs.filter((l) => l.habitId !== id) };
+        if (persistRef.current?.kind === "guest") logs.forEach((l) => ops.push({ type: "remove", coll: "habitLogs", id: l.id }));
+      }
+      if (coll === "library") {
+        const item = cur.library.find((d) => d.id === id);
+        if (item) void deleteFile(item);
+        const notes = next.notes.map((n) => (n.documentId === id ? { ...n, documentId: null, updatedAt: nowISO() } : n));
+        notes.filter((n, i) => n !== next.notes[i]).forEach((n) => ops.push({ type: "upsert", coll: "notes", item: n }));
+        next = { ...next, notes };
       }
       dataRef.current = next;
       setData(next);

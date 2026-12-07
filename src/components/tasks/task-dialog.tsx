@@ -341,6 +341,44 @@ export function TaskDialog({
               </div>
             </div>
           </Field>
+          {!isNew && (
+            <Field label="Tài liệu từ thư viện">
+              <div className="flex flex-wrap gap-2">
+                {data.library
+                  .filter((d) => d.taskId === draft.id)
+                  .map((d) => (
+                    <button
+                      key={d.id}
+                      onClick={() => {
+                        onClose();
+                        router.push(`/library?id=${d.id}`);
+                      }}
+                      className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm hover:bg-card-muted"
+                    >
+                      <Link2 className="size-3.5 text-muted-fg" /> {d.title}
+                    </button>
+                  ))}
+                <select
+                  value=""
+                  onChange={(e) => {
+                    const d = data.library.find((x) => x.id === e.target.value);
+                    if (d) upsert("library", { ...d, taskId: draft.id });
+                  }}
+                  className="h-8 rounded-full border border-dashed border-border-strong bg-card px-3 text-sm text-muted-fg"
+                  aria-label="Liên kết tài liệu"
+                >
+                  <option value="">+ Liên kết tài liệu…</option>
+                  {data.library
+                    .filter((d) => d.taskId !== draft.id)
+                    .map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.title}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </Field>
+          )}
           {error && <p className="text-sm text-danger">{error}</p>}
         </div>
       </Dialog>

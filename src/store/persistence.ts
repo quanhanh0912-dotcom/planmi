@@ -27,7 +27,9 @@ export interface Persistence {
   subscribe(cb: (c: RemoteChange) => void): () => void;
 }
 
-export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions"];
+export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions", "habits", "habitLogs", "library", "notes"];
+/** Bảng của Phase 2: nếu chưa chạy migration 0002 thì coi như rỗng thay vì lỗi toàn bộ */
+const OPTIONAL: CollectionName[] = ["habits", "habitLogs", "notes", "library"];
 
 // ---------------- Khách ----------------
 
@@ -107,6 +109,10 @@ const TABLE: Record<CollectionName, string> = {
   dayNotes: "day_notes",
   reviews: "plan_reviews",
   focusSessions: "focus_sessions",
+  habits: "habits",
+  habitLogs: "habit_logs",
+  notes: "notes",
+  library: "library_items",
 };
 
 const TABLE_TO_COLL = Object.fromEntries(Object.entries(TABLE).map(([k, v]) => [v, k])) as Record<string, CollectionName>;
@@ -132,8 +138,14 @@ function fromRow<T>(row: Record<string, unknown>): T {
   return obj as T;
 }
 
+function isMissingTable(e: { code?: string; message?: string }) {
+  return e.code === "42P01" || e.code === "PGRST205" || /does not exist|could not find the table/i.test(e.message ?? "");
+}
+
 export class SupabasePersistence implements Persistence {
   kind = "account" as const;
+  /** Bảng chưa tồn tại trên Supabase (cần chạy migration mới) */
+  missingTables: string[] = [];
   constructor(
     private sb: SupabaseClient,
     private userId: string,
@@ -145,7 +157,12 @@ export class SupabasePersistence implements Persistence {
     const results = await Promise.all(
       COLLECTIONS.map((c) => this.sb.from(TABLE[c]).select("*").eq("user_id", this.userId)),
     );
+    this.missingTables = [];
     results.forEach((r, i) => {
+      if (r.error && OPTIONAL.includes(COLLECTIONS[i]) && isMissingTable(r.error)) {
+        this.missingTables.push(TABLE[COLLECTIONS[i]]);
+        return;
+      }
       if (r.error) throw r.error;
       (state[COLLECTIONS[i]] as unknown[]) = (r.data ?? []).map((row) => fromRow(row));
     });
@@ -186,6 +203,7 @@ export class SupabasePersistence implements Persistence {
         if (error) throw error;
       } else if (op.type === "bulk") {
         for (const c of COLLECTIONS) {
+          if (this.missingTables.includes(TABLE[c])) continue;
           const rows = op.state[c].map((it) => toRow(it, this.userId));
           if (rows.length) {
             const { error } = await this.sb.from(TABLE[c]).upsert(rows, c === "focusSessions" ? { ignoreDuplicates: true } : undefined);

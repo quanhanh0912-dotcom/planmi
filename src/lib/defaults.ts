@@ -1,5 +1,8 @@
 import type {
   CalendarEvent,
+  Habit,
+  LibraryItem,
+  Note,
   DataState,
   Goal,
   GoalLevel,
@@ -39,6 +42,10 @@ export function emptyState(): DataState {
     dayNotes: [],
     reviews: [],
     focusSessions: [],
+    habits: [],
+    habitLogs: [],
+    notes: [],
+    library: [],
     profile: defaultProfile(),
   };
 }
@@ -108,6 +115,71 @@ export function newEvent(partial: Partial<CalendarEvent> = {}): CalendarEvent {
     recurrence: "none",
     recurrenceUntil: null,
     reminderMinutes: 15,
+    createdAt: t,
+    updatedAt: t,
+    ...partial,
+  };
+}
+
+export function newHabit(partial: Partial<Habit> = {}): Habit {
+  const t = nowISO();
+  return {
+    id: uid(),
+    title: "",
+    description: "",
+    icon: "🌱",
+    color: "#2F9E5B",
+    frequency: "daily",
+    daysOfWeek: [1, 2, 3, 4, 5],
+    timesPerWeek: 3,
+    target: 1,
+    unit: "",
+    reminderTime: null,
+    startDate: t.slice(0, 10),
+    archived: false,
+    sortOrder: Date.now(),
+    createdAt: t,
+    updatedAt: t,
+    ...partial,
+  };
+}
+
+export function newNote(partial: Partial<Note> = {}): Note {
+  const t = nowISO();
+  return {
+    id: uid(),
+    title: "",
+    content: "",
+    plainText: "",
+    folder: "",
+    labels: [],
+    pinned: false,
+    color: "",
+    goalId: null,
+    documentId: null,
+    createdAt: t,
+    updatedAt: t,
+    ...partial,
+  };
+}
+
+export function newLibraryItem(partial: Partial<LibraryItem> = {}): LibraryItem {
+  const t = nowISO();
+  return {
+    id: uid(),
+    title: "",
+    kind: "link",
+    url: "",
+    storagePath: null,
+    fileName: "",
+    mimeType: "",
+    size: 0,
+    folder: "",
+    labels: [],
+    favorite: false,
+    notes: "",
+    taskId: null,
+    lastOpenedAt: null,
     createdAt: t,
     updatedAt: t,
     ...partial,

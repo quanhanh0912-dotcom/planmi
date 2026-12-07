@@ -17,8 +17,18 @@ quản lý nhiệm vụ, đồng hồ tập trung và gamification (trồng cây
 | **Tài khoản** | Email + mật khẩu, Google, xác thực email, quên/đặt lại mật khẩu, ghi nhớ đăng nhập, đồng bộ realtime giữa thiết bị; **dùng thử không cần đăng ký** – dữ liệu tự chuyển vào tài khoản khi đăng ký |
 | **Cài đặt** | Tên, giao diện sáng/tối/hệ thống, múi giờ, tuần bắt đầu, mục tiêu học/ngày, môn học, Pomodoro, âm thanh, thông báo, xuất dữ liệu JSON, xóa dữ liệu, đổi mật khẩu, xóa tài khoản |
 
-Các trang Phase 2–4 (Thói quen, Ghi chú, Tài liệu, Thống kê, Khu vườn, Thành tựu, Cửa hàng,
-Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "Sắp có".
+## Phase 2 – Productivity (đã có)
+
+| Trang | Tính năng |
+| --- | --- |
+| **Thói quen** | Tạo thói quen (biểu tượng, màu), tần suất mỗi ngày / chọn thứ / N lần mỗi tuần, mục tiêu định lượng (10 trang, 30 từ…), check-in hôm nay và bù ngày cũ, streak riêng, tỷ lệ duy trì 30 ngày, lịch sử 20 tuần, nhắc nhở theo giờ, lưu trữ |
+| **Ghi chú** | Trình soạn thảo Tiptap (tiêu đề, in đậm/nghiêng/gạch, danh sách, checklist, bảng, ảnh, link, trích dẫn, code), thư mục, nhãn, ghim, tìm kiếm, tự động lưu, chuyển thành nhiệm vụ, liên kết mục tiêu / tài liệu |
+| **Tài liệu** | Tải lên PDF, Word, Excel, PowerPoint, ảnh (tối đa 25 MB/file, kéo thả), lưu link website / YouTube / Google Drive, thư mục, nhãn, yêu thích, xem gần đây, xem trước (PDF, ảnh, văn bản, video, YouTube), tải xuống, ghi chú, liên kết nhiệm vụ |
+| **Thống kê** | Ngày / tuần / tháng / quý / năm / tùy chọn, so sánh kỳ trước; tổng & trung bình thời gian học, phiên Pomodoro, streak, nhiệm vụ (hoàn thành, quá hạn, tỷ lệ), tiến độ mục tiêu, cây đã trồng; biểu đồ cột, đường xu hướng, tròn theo môn học, khung giờ hiệu quả nhất, heatmap 12 tháng, thời gian theo nhiệm vụ, duy trì thói quen |
+
+Thanh tìm kiếm trên header tìm cả nhiệm vụ, mục tiêu, sự kiện, ghi chú, tài liệu và thói quen.
+
+Các trang Phase 3–4 (Khu vườn, Thành tựu, Cửa hàng, Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "Sắp có".
 
 ### Quy tắc nghiệp vụ đã đảm bảo
 
@@ -48,7 +58,8 @@ npm run dev                  # http://localhost:3000
 ## Kết nối Supabase
 
 1. Tạo project tại https://supabase.com (gói miễn phí).
-2. **SQL Editor** → dán và chạy toàn bộ `supabase/migrations/0001_init.sql`.
+2. **SQL Editor** → dán và chạy toàn bộ `supabase/migrations/0001_init.sql`, sau đó chạy tiếp
+   `supabase/migrations/0002_phase2.sql` (bảng thói quen, ghi chú, tài liệu và kho file riêng tư `library`).
 3. **Settings → API**: copy *Project URL* và *Publishable key* vào `.env.local`.
 4. **Authentication → URL Configuration**: Site URL = domain của bạn; thêm Redirect URLs
    `http://localhost:3000/**` và `https://<domain>/**`.

@@ -143,6 +143,84 @@ export interface Profile {
   updatedAt: string;
 }
 
+
+// ---------------- Phase 2 ----------------
+
+/** daily: mỗi ngày · days: các thứ cố định trong tuần · weekly: N lần mỗi tuần */
+export type HabitFrequency = "daily" | "days" | "weekly";
+
+export interface Habit {
+  id: ID;
+  title: string;
+  description: string;
+  icon: string; // emoji
+  color: string;
+  frequency: HabitFrequency;
+  /** 0 = Chủ nhật … 6 = Thứ bảy (dùng khi frequency = "days") */
+  daysOfWeek: number[];
+  /** Số lần mỗi tuần (dùng khi frequency = "weekly") */
+  timesPerWeek: number;
+  /** Mục tiêu định lượng mỗi lần (1 = chỉ cần đánh dấu) */
+  target: number;
+  unit: string;
+  /** Giờ nhắc "HH:mm" theo múi giờ người dùng */
+  reminderTime: string | null;
+  startDate: string;
+  archived: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface HabitLog {
+  id: ID; // `${habitId}:${date}` – mỗi thói quen chỉ có một bản ghi mỗi ngày
+  habitId: ID;
+  date: string;
+  value: number;
+  note: string;
+  updatedAt: string;
+}
+
+export interface Note {
+  id: ID;
+  title: string;
+  /** Nội dung HTML từ trình soạn thảo */
+  content: string;
+  /** Văn bản thuần để tìm kiếm & xem trước */
+  plainText: string;
+  folder: string;
+  labels: string[];
+  pinned: boolean;
+  color: string;
+  goalId: ID | null;
+  documentId: ID | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type LibraryKind = "file" | "link";
+
+export interface LibraryItem {
+  id: ID;
+  title: string;
+  kind: LibraryKind;
+  /** Đường link (kind = link) */
+  url: string;
+  /** Vị trí file: "idb:<id>" (khách) hoặc đường dẫn trong Supabase Storage */
+  storagePath: string | null;
+  fileName: string;
+  mimeType: string;
+  size: number;
+  folder: string;
+  labels: string[];
+  favorite: boolean;
+  notes: string;
+  taskId: ID | null;
+  lastOpenedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DataState {
   goals: Goal[];
   tasks: Task[];
@@ -150,6 +228,10 @@ export interface DataState {
   dayNotes: DayNote[];
   reviews: PlanReview[];
   focusSessions: FocusSession[];
+  habits: Habit[];
+  habitLogs: HabitLog[];
+  notes: Note[];
+  library: LibraryItem[];
   profile: Profile;
 }
 

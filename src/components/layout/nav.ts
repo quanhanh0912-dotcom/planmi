@@ -5,6 +5,7 @@ import {
   CheckSquare,
   Flower2,
   Home,
+  NotebookPen,
   ListChecks,
   Repeat,
   Settings,
@@ -38,20 +39,21 @@ export const NAV: NavGroup[] = [
       { href: "/planner", label: "Kế hoạch", icon: Target, phase: 1 },
       { href: "/tasks", label: "Nhiệm vụ", icon: CheckSquare, phase: 1 },
       { href: "/calendar", label: "Lịch cá nhân", icon: CalendarDays, phase: 1 },
-      { href: "/habits", label: "Thói quen", icon: Repeat, phase: 2 },
+      { href: "/habits", label: "Thói quen", icon: Repeat, phase: 1 },
     ],
   },
   {
     label: "Không gian",
     items: [
       { href: "/focus", label: "Pomodoro", icon: Timer, phase: 1 },
-      { href: "/library", label: "Tài liệu", icon: BookOpen, phase: 2 },
+      { href: "/notes", label: "Ghi chú", icon: NotebookPen, phase: 1 },
+      { href: "/library", label: "Tài liệu", icon: BookOpen, phase: 1 },
     ],
   },
   {
     label: "Tiến trình",
     items: [
-      { href: "/analytics", label: "Thống kê", icon: BarChart3, phase: 2 },
+      { href: "/analytics", label: "Thống kê", icon: BarChart3, phase: 1 },
       { href: "/garden", label: "Khu vườn", icon: Flower2, phase: 3 },
       { href: "/achievements", label: "Thành tựu", icon: Trophy, phase: 3 },
     ],
