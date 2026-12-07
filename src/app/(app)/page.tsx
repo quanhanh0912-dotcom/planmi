@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BarChart3, CalendarDays, CalendarPlus, CheckSquare, Clock, Coins, Flame, NotebookPen, Plus, Sprout, Target, Timer, TreePine } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { BarChart3, CheckSquare, Flame, Plus, Sprout, Timer } from "lucide-react";
 import { useStore } from "@/store/store";
 import { useQuickCreate } from "@/components/layout/quick-create";
-import { Card, CardHeader, EmptyState, Input, Progress, Textarea } from "@/components/ui/primitives";
+import { Card, CardHeader, EmptyState, Input, Progress } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { FocusTimer } from "@/components/focus/focus-timer";
-import { MiniCalendar } from "@/components/calendar/mini-calendar";
 import { TaskRow } from "@/components/tasks/task-row";
 import { FocusChart } from "@/components/dashboard/focus-chart";
 import { Plant } from "@/components/garden/plant";
@@ -18,76 +17,70 @@ import { lastNDays, comparePriority, tasksForDay } from "@/lib/logic";
 import { newTask } from "@/lib/defaults";
 import type { GoalLevel } from "@/lib/types";
 
-function Stat({ icon, label, value, hint, tone }: { icon: React.ReactNode; label: string; value: React.ReactNode; hint?: string; tone: string }) {
+function GoalLevelCard({ level }: { level: GoalLevel }) {
+  const { data, today, derived } = useStore();
+  const { openGoal } = useQuickCreate();
+  const ps = periodStartOf(level, parseDay(today), data.profile.weekStartsOn);
+  const goals = data.goals.filter((g) => g.level === level && g.periodStart === ps);
+  const avg = goals.length ? goals.reduce((a, g) => a + (derived.progress.get(g.id)?.progress ?? 0), 0) / goals.length : 0;
   return (
-    <Card className="flex items-center gap-4 p-4">
-      <span className="hidden size-11 shrink-0 items-center sm:flex justify-center rounded-[12px] [&_svg]:size-5" style={{ background: `color-mix(in srgb, ${tone} 16%, transparent)`, color: tone }}>
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <p className="text-xs text-muted-fg">{label}</p>
-        <p className="tabular text-xl font-semibold">{value}</p>
-        {hint && <p className="truncate text-[11px] text-muted-fg">{hint}</p>}
+    <Card className="flex flex-1 flex-col">
+      <CardHeader
+        title={`Mục tiêu ${LEVEL_LABEL[level].toLowerCase()}`}
+        subtitle={periodLabel(level, ps)}
+        action={
+          goals.length ? (
+            <span className="tabular text-lg font-bold">{Math.round(avg * 100)}%</span>
+          ) : (
+            <Button variant="ghost" size="icon-sm" aria-label="Thêm mục tiêu" onClick={() => openGoal({ initial: { level, periodStart: ps } })}>
+              <Plus />
+            </Button>
+          )
+        }
+      />
+      <div className="px-5 pb-5">
+        <Progress value={avg} />
+        {goals.length ? (
+          <ul className="mt-3 space-y-1.5">
+            {goals.slice(0, 3).map((g) => {
+              const info = derived.progress.get(g.id);
+              return (
+                <li key={g.id}>
+                  <button onClick={() => openGoal({ goal: g })} className="flex w-full items-center gap-2 text-left text-sm hover:text-primary-strong">
+                    <span className="size-2 shrink-0 rounded-full" style={{ background: g.color }} />
+                    <span className={`flex-1 truncate ${info?.complete ? "text-muted-fg line-through" : ""}`}>{g.title}</span>
+                    <span className="tabular text-xs text-muted-fg">{Math.round((info?.progress ?? 0) * 100)}%</span>
+                  </button>
+                </li>
+              );
+            })}
+            {goals.length > 3 && (
+              <li>
+                <Link href="/planner" className="text-xs text-muted-fg hover:text-fg">
+                  +{goals.length - 3} mục tiêu khác →
+                </Link>
+              </li>
+            )}
+          </ul>
+        ) : (
+          <button onClick={() => openGoal({ initial: { level, periodStart: ps } })} className="mt-3 text-sm text-muted-fg hover:text-fg">
+            + Đặt mục tiêu cho {LEVEL_LABEL[level].toLowerCase()} này
+          </button>
+        )}
       </div>
     </Card>
   );
 }
 
-function GoalsCard() {
-  const { data, today, derived } = useStore();
-  const { openGoal } = useQuickCreate();
-  const ws = data.profile.weekStartsOn;
-  const levels: GoalLevel[] = ["month", "week", "day"];
-  return (
-    <Card>
-      <CardHeader
-        title="Mục tiêu"
-        icon={<Target />}
-        action={
-          <Link href="/planner" className="text-xs text-muted-fg hover:text-fg">
-            Xem kế hoạch →
-          </Link>
-        }
-      />
-      <div className="grid gap-4 px-5 pb-5">
-        {levels.map((lvl) => {
-          const ps = periodStartOf(lvl, parseDay(today), ws);
-          const goals = data.goals.filter((g) => g.level === lvl && g.periodStart === ps);
-          const avg = goals.length ? goals.reduce((a, g) => a + (derived.progress.get(g.id)?.progress ?? 0), 0) / goals.length : 0;
-          return (
-            <div key={lvl}>
-              <div className="mb-1.5 flex items-center justify-between text-sm">
-                <span className="font-medium">Mục tiêu {LEVEL_LABEL[lvl].toLowerCase()}</span>
-                <span className="tabular text-xs text-muted-fg">{goals.length ? `${Math.round(avg * 100)}%` : ""}</span>
-              </div>
-              <Progress value={avg} />
-              {goals.length ? (
-                <ul className="mt-2 space-y-1">
-                  {goals.slice(0, 3).map((g) => {
-                    const info = derived.progress.get(g.id);
-                    return (
-                      <li key={g.id}>
-                        <button onClick={() => openGoal({ goal: g })} className="flex w-full items-center gap-2 text-left text-xs text-muted-fg hover:text-fg">
-                          <span className="size-1.5 shrink-0 rounded-full" style={{ background: g.color }} />
-                          <span className={`flex-1 truncate ${info?.complete ? "line-through" : ""}`}>{g.title}</span>
-                          <span className="tabular">{Math.round((info?.progress ?? 0) * 100)}%</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                <button onClick={() => openGoal({ initial: { level: lvl, periodStart: ps } })} className="mt-1.5 text-xs text-primary-strong hover:underline">
-                  + Đặt mục tiêu cho {periodLabel(lvl, ps).toLowerCase()}
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
+const QUOTES = [
+  "Mỗi ngày một chút, rồi bạn sẽ thấy mình đi rất xa.",
+  "Hạt giống nhỏ hôm nay là khu rừng của ngày mai.",
+  "Bắt đầu từ việc nhỏ nhất, nhưng hãy bắt đầu.",
+  "Kỷ luật là cầu nối giữa mục tiêu và thành quả.",
+  "Tập trung 25 phút còn hơn lo lắng cả ngày.",
+  "Không cần hoàn hảo, chỉ cần tiến bộ hơn hôm qua.",
+  "Việc khó nhất là mở sách ra. Phần còn lại sẽ dễ hơn.",
+];
 
 function TodayTasks() {
   const { data, today, tz, upsert } = useStore();
@@ -139,44 +132,8 @@ function TodayTasks() {
   );
 }
 
-function QuickNote() {
-  const { data, updateProfile } = useStore();
-  const [text, setText] = useState(data.profile.quickNote);
-  const [saved, setSaved] = useState(true);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    // Đồng bộ khi dữ liệu thay đổi từ thiết bị khác
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) setText(data.profile.quickNote);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.profile.quickNote]);
-  return (
-    <Card>
-      <CardHeader title="Ghi chú nhanh" icon={<NotebookPen />} action={<span className="text-[11px] text-muted-fg">{saved ? "Đã lưu" : "Đang lưu…"}</span>} />
-      <div className="px-5 pb-5">
-        <Textarea
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setSaved(false);
-            if (timer.current) clearTimeout(timer.current);
-            const v = e.target.value;
-            timer.current = setTimeout(() => {
-              updateProfile({ quickNote: v });
-              setSaved(true);
-            }, 600);
-          }}
-          placeholder="Ý tưởng, việc cần nhớ…"
-          className="min-h-28 resize-none border-dashed bg-card-muted/50"
-        />
-      </div>
-    </Card>
-  );
-}
-
 export default function DashboardPage() {
   const { data, today, tz, derived, displayName, mode } = useStore();
-  const { openTask, openGoal, openEvent } = useQuickCreate();
   const router = useRouter();
   const [hour, setHour] = useState(9);
   useEffect(() => {
@@ -188,95 +145,98 @@ export default function DashboardPage() {
   const weekTotal = week.reduce((a, d) => a + d.minutes, 0);
   const todayMin = (derived.focusByDay.get(today) ?? 0) / 60;
   const trees = useMemo(() => data.focusSessions.filter((s) => s.plantedSpecies).sort((a, b) => b.endedAt.localeCompare(a.endedAt)), [data.focusSessions]);
+  const todayTasks = useMemo(() => tasksForDay(data.tasks, today, tz), [data.tasks, today, tz]);
+  const doneToday = todayTasks.filter((t) => t.status === "done").length;
+  const todayPct = todayTasks.length ? Math.round((doneToday / todayTasks.length) * 100) : 0;
+  const quote = QUOTES[parseDay(today).getDate() % QUOTES.length];
 
   return (
-    <div className="space-y-6">
-      <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-sm text-muted-fg">{capitalize(fmt(today, "EEEE, dd 'tháng' MM, yyyy"))}</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {greeting(hour)}{displayName ? `, ${displayName}` : ""}! 🌱
+    <div className="space-y-5">
+      {/* Lời chào + streak + mục tiêu hôm nay */}
+      <Card className="flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-7">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-tight">
+            {greeting(hour)}
+            {displayName ? `, ${displayName}` : ""}!
           </h1>
-          <p className="mt-1 text-sm text-muted-fg">
-            {todayMin >= data.profile.dailyGoalMinutes
-              ? "Bạn đã đạt mục tiêu học hôm nay. Tuyệt vời!"
-              : `Hôm nay bạn đã tập trung ${Math.round(todayMin)}/${data.profile.dailyGoalMinutes} phút. Plan your day. Grow your way.`}
-          </p>
+          <p className="mt-1.5 text-sm text-muted-fg">{quote}</p>
+          <p className="mt-1 text-xs text-muted-fg">{capitalize(fmt(today, "EEEE, dd/MM/yyyy"))}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => openTask({ initial: { dueDate: today } })}>
-            <CheckSquare /> Nhiệm vụ
-          </Button>
-          <Button variant="outline" onClick={() => openGoal()}>
-            <Target /> Mục tiêu
-          </Button>
-          <Button variant="outline" onClick={() => openEvent()}>
-            <CalendarPlus /> Sự kiện
-          </Button>
+        <div className="flex shrink-0 gap-3">
+          <div className="flex min-w-32 flex-col justify-between rounded-[14px] bg-card-muted px-4 py-3">
+            <p className="text-sm font-medium">Chuỗi ngày</p>
+            <p className="tabular mt-2 flex items-center gap-1.5 text-3xl font-bold">
+              <Flame className={derived.streak.activeToday ? "size-7 text-[#FF7036]" : "size-7 text-muted-fg"} />
+              {derived.streak.current}
+            </p>
+            <p className="text-[11px] text-muted-fg">Dài nhất {derived.streak.longest} ngày</p>
+          </div>
+          <div className="flex min-w-32 flex-col justify-between rounded-[14px] bg-card-muted px-4 py-3">
+            <p className="text-sm font-medium">Mục tiêu hôm nay</p>
+            <p className="tabular mt-2 text-3xl font-bold">{todayPct}%</p>
+            <p className="text-[11px] text-muted-fg">
+              {doneToday}/{todayTasks.length} nhiệm vụ
+            </p>
+          </div>
         </div>
-      </section>
+      </Card>
 
       {mode === "guest" && (
-        <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-dashed border-primary/50 bg-secondary/40 px-5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <p>Bạn đang dùng thử – dữ liệu được lưu trên trình duyệt này. Đăng ký để lưu tiến trình và đồng bộ mọi thiết bị.</p>
+        <div className="flex flex-col gap-2 rounded-[12px] bg-secondary/60 px-4 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+          <p>Bạn đang dùng thử – dữ liệu lưu trên trình duyệt này. Đăng ký để lưu tiến trình và đồng bộ mọi thiết bị.</p>
           <Button size="sm" onClick={() => router.push("/register")}>Tạo tài khoản</Button>
         </div>
       )}
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat icon={<Flame />} label="Chuỗi ngày học" value={`${derived.streak.current} ngày`} hint={`Dài nhất: ${derived.streak.longest} ngày`} tone="#FF7036" />
-        <Stat icon={<Coins />} label="Số xu" value={derived.coins.total} hint="1 xu mỗi 10 phút tập trung" tone="#C99A3B" />
-        <Stat icon={<TreePine />} label="Cây đã trồng" value={derived.treeCount} hint={`${trees.filter((t) => t.localDate === today).length} cây hôm nay`} tone="#2F9E5B" />
-        <Stat icon={<Clock />} label="Tổng thời gian học" value={formatHoursShort(derived.totalFocusSeconds / 60)} hint={`${formatHoursShort(weekTotal)} trong 7 ngày qua`} tone="#2A9D97" />
+      {/* Nhiệm vụ hôm nay | Mục tiêu tháng + tuần */}
+      <section className="grid gap-5 md:grid-cols-2">
+        <TodayTasks />
+        <div className="flex flex-col gap-5">
+          <GoalLevelCard level="month" />
+          <GoalLevelCard level="week" />
+        </div>
       </section>
 
-      <section className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div className="grid gap-6 md:grid-cols-2">
-            <TodayTasks />
-            <GoalsCard />
+      {/* Thời gian học | Tập trung */}
+      <section className="grid gap-5 md:grid-cols-2">
+        <Card>
+          <CardHeader
+            title="Thời gian học"
+            icon={<BarChart3 />}
+            subtitle={`Hôm nay ${Math.round(todayMin)}/${data.profile.dailyGoalMinutes} phút · 7 ngày: ${formatHoursShort(weekTotal)} · tổng: ${formatHoursShort(derived.totalFocusSeconds / 60)}`}
+          />
+          <div className="px-3 pb-4">
+            <FocusChart data={week} goal={data.profile.dailyGoalMinutes} />
           </div>
-          <Card>
-            <CardHeader title="Thời gian học 7 ngày gần nhất" icon={<BarChart3 />} subtitle={`Tổng ${formatHoursShort(weekTotal)} · trung bình ${Math.round(weekTotal / 7)} phút/ngày`} />
-            <div className="px-3 pb-4">
-              <FocusChart data={week} goal={data.profile.dailyGoalMinutes} />
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title="Khu vườn của bạn" icon={<Sprout />} subtitle={`${derived.treeCount} cây`} />
-            <div className="px-5 pb-5">
-              {trees.length === 0 ? (
-                <div className="flex items-center gap-4 rounded-xl bg-gradient-to-b from-secondary/40 to-secondary/80 p-4">
-                  <Plant species="oak" stage={0} className="size-16" />
-                  <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-end gap-1 rounded-xl bg-gradient-to-b from-transparent to-secondary/70 px-3 pt-2 pb-1">
-                  {trees.slice(0, 24).map((s) => (
-                    <Plant key={s.id} species={s.plantedSpecies!} stage={3} className="size-12" />
-                  ))}
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
-
-        <div className="space-y-6">
-          <Card>
-            <CardHeader title="Tập trung" icon={<Timer />} action={<Link href="/focus" className="text-xs text-muted-fg hover:text-fg">Mở rộng →</Link>} />
-            <div className="px-5 pb-5">
-              <FocusTimer compact />
-            </div>
-          </Card>
-          <Card>
-            <CardHeader title="Lịch cá nhân" icon={<CalendarDays />} />
-            <div className="px-4 pb-4">
-              <MiniCalendar onSelect={(d) => router.push(`/calendar?date=${d}`)} />
-            </div>
-          </Card>
-          <QuickNote />
-        </div>
+        </Card>
+        <Card>
+          <CardHeader title="Tập trung" icon={<Timer />} action={<Link href="/focus" className="text-xs text-muted-fg hover:text-fg">Mở rộng →</Link>} />
+          <div className="px-5 pb-5">
+            <FocusTimer compact />
+          </div>
+        </Card>
       </section>
+
+      {/* Khu vườn */}
+      <Card>
+        <CardHeader
+          title="Khu vườn của bạn"
+          icon={<Sprout />}
+          subtitle={`${derived.treeCount} cây · ${trees.filter((t) => t.localDate === today).length} cây hôm nay`}
+        />
+        <div className="px-5 pb-5">
+          <div className="relative flex min-h-44 flex-wrap items-end gap-1 overflow-hidden rounded-[14px] bg-gradient-to-b from-info-soft/60 via-secondary/40 to-secondary px-4 pt-6 pb-2">
+            {trees.length === 0 ? (
+              <div className="flex w-full items-center gap-4 pb-4">
+                <Plant species="oak" stage={0} className="size-16" />
+                <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
+              </div>
+            ) : (
+              trees.slice(0, 40).map((t) => <Plant key={t.id} species={t.plantedSpecies!} stage={3} className="size-14" />)
+            )}
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

@@ -67,7 +67,7 @@ export function useReminderScheduler() {
         if (data.profile.soundEnabled) playChime();
         if (typeof Notification !== "undefined" && Notification.permission === "granted") {
           try {
-            new Notification(title, { body, icon: "/icon.svg" });
+            new Notification(title, { body, icon: "/icon.png" });
           } catch {
             /* ignore */
           }

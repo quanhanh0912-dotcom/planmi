@@ -5,8 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Bell,
-  CalendarPlus,
-  CheckSquare,
   ChevronsLeft,
   ChevronsRight,
   Coins,
@@ -19,14 +17,13 @@ import {
   Search,
   Settings,
   Sun,
-  Target,
   X,
 } from "lucide-react";
 import { cn, fmt, formatClock, LEVEL_LABEL } from "@/lib/utils";
 import { useStore } from "@/store/store";
 import { useFocus } from "@/components/focus/focus-provider";
 import { Logo } from "./logo";
-import { MOBILE_NAV, NAV, SETTINGS_ITEM, type NavItem } from "./nav";
+import { MOBILE_NAV, NAV, type NavItem } from "./nav";
 import { useQuickCreate } from "./quick-create";
 import { useReminderScheduler, useUpcoming } from "./reminders";
 import { MenuItem, Popover } from "@/components/ui/popover";
@@ -36,7 +33,7 @@ const COLLAPSE_KEY = "planmi:sidebar-collapsed";
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "🌱";
+  if (!parts.length) return "";
   return ((parts[0][0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
@@ -45,7 +42,7 @@ export function Avatar({ name, url, className }: { name: string; url?: string | 
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={url} alt="" className={cn("size-9 rounded-full object-cover", className)} referrerPolicy="no-referrer" />;
   return (
-    <span className={cn("flex size-9 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-fg", className)}>
+    <span className={cn("flex size-9 items-center justify-center rounded-full bg-brand-yellow text-xs font-bold text-[#0F3B27]", className)}>
       {initials(name)}
     </span>
   );
@@ -60,60 +57,38 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
       href={item.href}
       onClick={onNavigate}
       title={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "group flex items-center gap-3 rounded-[10px] px-3 py-2 text-sm transition-colors",
-        active ? "bg-sidebar-active font-semibold text-sidebar-active-fg" : "text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg",
-        collapsed && "justify-center px-0",
+        "group flex items-center gap-2.5 rounded-[10px] px-3 py-[7px] text-[13.5px] font-semibold transition-colors",
+        active ? "bg-sidebar-active text-sidebar-active-fg" : "text-sidebar-fg hover:bg-sidebar-hover",
+        collapsed && "justify-center px-0 py-2.5",
       )}
     >
-      <Icon className="size-[18px] shrink-0" />
-      {!collapsed && (
-        <>
-          <span className="flex-1 truncate">{item.label}</span>
-          {item.phase > 1 && <span className={cn("rounded-full px-1.5 py-px text-[10px]", active ? "bg-sidebar-active-fg/10" : "bg-sidebar-hover text-sidebar-muted")}>Sắp có</span>}
-        </>
-      )}
+      {/* Theo thiết kế: chỉ mục đang mở hiện icon; khi thu gọn luôn hiện icon */}
+      <Icon className={cn("size-[17px] shrink-0", !collapsed && !active && "invisible")} />
+      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
     </Link>
   );
 }
 
 function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
-  const { user, displayName, mode } = useStore();
   return (
-    <div className="flex h-full flex-col">
-      <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pb-4">
-        {NAV.map((g) => (
-          <div key={g.label}>
-            {!collapsed ? (
-              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted/70 uppercase">{g.label}</p>
-            ) : (
-              <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
-            )}
-            <div className="space-y-0.5">
-              {g.items.map((it) => (
-                <NavLink key={it.href} item={it} collapsed={collapsed} onNavigate={onNavigate} />
-              ))}
-            </div>
-          </div>
-        ))}
-      </nav>
-      <div className="space-y-1 border-t border-sidebar-border p-3">
-        <NavLink item={SETTINGS_ITEM} collapsed={collapsed} onNavigate={onNavigate} />
-        <Link
-          href={mode === "guest" ? "/login" : "/settings"}
-          onClick={onNavigate}
-          className={cn("flex items-center gap-3 rounded-[10px] p-2 hover:bg-sidebar-hover", collapsed && "justify-center")}
-        >
-          <Avatar name={displayName} url={user?.avatarUrl} />
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-sidebar-fg">{displayName || (mode === "guest" ? "Khách" : "Bạn")}</p>
-              <p className="truncate text-xs text-sidebar-muted">{mode === "guest" ? "Chế độ dùng thử · Đăng nhập" : "Tài khoản cá nhân"}</p>
-            </div>
+    <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-6">
+      {NAV.map((g) => (
+        <div key={g.label}>
+          {!collapsed ? (
+            <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">{g.label}</p>
+          ) : (
+            <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
           )}
-        </Link>
-      </div>
-    </div>
+          <div className="space-y-px">
+            {g.items.map((it) => (
+              <NavLink key={it.href} item={it} collapsed={collapsed} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -141,7 +116,7 @@ function GlobalSearch() {
       className="w-full min-w-80"
       trigger={() => (
         <label className="relative flex h-10 w-full items-center">
-          <Search className="pointer-events-none absolute left-3 size-4 text-muted-fg" />
+          <Search className="pointer-events-none absolute right-4 size-4 text-muted-fg" />
           <input
             value={q}
             onChange={(e) => {
@@ -149,8 +124,8 @@ function GlobalSearch() {
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
-            placeholder="Tìm nhiệm vụ, mục tiêu, sự kiện…"
-            className="h-10 w-full rounded-[var(--radius-btn)] border border-transparent bg-card-muted pr-3 pl-9 text-sm text-fg placeholder:text-muted-fg focus:border-border focus:bg-card focus:outline-none"
+            placeholder="Tìm kiếm"
+            className="h-10 w-full rounded-full border border-border-strong bg-card pr-10 pl-5 text-sm text-fg placeholder:text-muted-fg focus:border-primary focus:outline-none"
             aria-label="Tìm kiếm"
           />
         </label>
@@ -203,14 +178,13 @@ function RunningTimerChip() {
 
 function Header({ onMenu }: { onMenu: () => void }) {
   const { derived, data, updateProfile, user, mode, signOut, displayName } = useStore();
-  const { openTask, openGoal, openEvent } = useQuickCreate();
   const upcoming = useUpcoming();
   const router = useRouter();
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
   const [, force] = useState(0);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-bg/85 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur md:px-8">
       <Button variant="ghost" size="icon" className="md:hidden" onClick={onMenu} aria-label="Mở menu">
         <Menu />
       </Button>
@@ -230,22 +204,6 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <Coins className="size-4 text-[#C99A3B]" />
           <span className="tabular">{derived.coins.total}</span>
         </div>
-
-        <Popover
-          trigger={({ toggle }) => (
-            <Button size="icon" onClick={toggle} aria-label="Tạo nhanh" className="hidden sm:inline-flex">
-              <Plus />
-            </Button>
-          )}
-        >
-          {(close) => (
-            <>
-              <MenuItem icon={<CheckSquare />} onClick={() => (close(), openTask())}>Nhiệm vụ mới</MenuItem>
-              <MenuItem icon={<Target />} onClick={() => (close(), openGoal())}>Mục tiêu mới</MenuItem>
-              <MenuItem icon={<CalendarPlus />} onClick={() => (close(), openEvent())}>Sự kiện mới</MenuItem>
-            </>
-          )}
-        </Popover>
 
         <Popover
           className="w-80"
@@ -289,8 +247,9 @@ function Header({ onMenu }: { onMenu: () => void }) {
 
         <Popover
           trigger={({ toggle }) => (
-            <button onClick={toggle} aria-label="Tài khoản" className="rounded-full ring-offset-2 ring-offset-bg hover:ring-2 hover:ring-border">
+            <button onClick={toggle} aria-label="Tài khoản" className="relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border">
               <Avatar name={displayName} url={user?.avatarUrl} />
+              <span className={cn("absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-card", mode === "account" ? "bg-[#2F9E5B]" : "bg-muted-fg")} />
             </button>
           )}
         >
@@ -399,13 +358,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh">
       <aside
         className={cn(
-          "sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar transition-[width] duration-200 md:flex",
-          collapsed ? "w-[76px]" : "w-64",
+          "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:flex",
+          collapsed ? "w-[76px]" : "w-60",
         )}
       >
-        <div className={cn("flex h-16 items-center px-5", collapsed && "justify-center px-0")}>
+        <div className={cn("flex h-16 items-center px-6", collapsed && "justify-center px-0")}>
           <Link href="/">
-            <Logo collapsed={collapsed} onDark />
+            <Logo collapsed={collapsed} />
           </Link>
         </div>
         <SidebarContent collapsed={collapsed} />
@@ -423,7 +382,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="absolute inset-0 bg-black/35" onClick={() => setDrawer(false)} />
           <aside className="animate-in absolute inset-y-0 left-0 flex w-72 flex-col bg-sidebar shadow-pop">
             <div className="flex h-16 items-center justify-between px-5">
-              <Logo onDark />
+              <Logo />
               <Button variant="ghost" size="icon-sm" className="text-sidebar-fg hover:bg-sidebar-hover" onClick={() => setDrawer(false)} aria-label="Đóng menu">
                 <X />
               </Button>

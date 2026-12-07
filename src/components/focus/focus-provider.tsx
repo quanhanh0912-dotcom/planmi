@@ -149,7 +149,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
     if (profileRef.current.soundEnabled) playChime();
     if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) {
       try {
-        new Notification(title, { body, icon: "/icon.svg" });
+        new Notification(title, { body, icon: "/icon.png" });
       } catch {
         /* ignore */
       }

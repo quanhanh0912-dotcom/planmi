@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description:
     "Planmi giúp bạn lập kế hoạch, quản lý nhiệm vụ, tập trung học tập và nuôi dưỡng khu vườn của riêng mình.",
   applicationName: "Planmi",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.png", apple: "/apple-icon.png" },
 };
 
 export const viewport: Viewport = {

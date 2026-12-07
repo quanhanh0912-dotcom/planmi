@@ -6,7 +6,6 @@ import {
   Flower2,
   Home,
   ListChecks,
-  NotebookPen,
   Repeat,
   Settings,
   ShoppingBag,
@@ -43,10 +42,9 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Không gian làm việc",
+    label: "Không gian",
     items: [
-      { href: "/focus", label: "Tập trung", icon: Timer, phase: 1 },
-      { href: "/notes", label: "Ghi chú", icon: NotebookPen, phase: 2 },
+      { href: "/focus", label: "Pomodoro", icon: Timer, phase: 1 },
       { href: "/library", label: "Tài liệu", icon: BookOpen, phase: 2 },
     ],
   },
