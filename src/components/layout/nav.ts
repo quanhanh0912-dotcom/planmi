@@ -54,14 +54,14 @@ export const NAV: NavGroup[] = [
     label: "Tiến trình",
     items: [
       { href: "/analytics", label: "Thống kê", icon: BarChart3, phase: 1 },
-      { href: "/garden", label: "Khu vườn", icon: Flower2, phase: 3 },
-      { href: "/achievements", label: "Thành tựu", icon: Trophy, phase: 3 },
+      { href: "/garden", label: "Khu vườn", icon: Flower2, phase: 1 },
+      { href: "/achievements", label: "Thành tựu", icon: Trophy, phase: 1 },
     ],
   },
   {
     label: "Khám phá",
     items: [
-      { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, phase: 3 },
+      { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, phase: 1 },
       { href: "/community", label: "Cộng đồng", icon: Users, phase: 4 },
       { href: "/rooms", label: "Phòng học chung", icon: Video, phase: 4 },
     ],

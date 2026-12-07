@@ -27,9 +27,9 @@ export interface Persistence {
   subscribe(cb: (c: RemoteChange) => void): () => void;
 }
 
-export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions", "habits", "habitLogs", "library", "notes"];
+export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions", "habits", "habitLogs", "library", "notes", "purchases", "gardenSpots", "prefs"];
 /** Bảng của Phase 2: nếu chưa chạy migration 0002 thì coi như rỗng thay vì lỗi toàn bộ */
-const OPTIONAL: CollectionName[] = ["habits", "habitLogs", "notes", "library"];
+const OPTIONAL: CollectionName[] = ["habits", "habitLogs", "notes", "library", "purchases", "gardenSpots", "prefs"];
 
 // ---------------- Khách ----------------
 
@@ -113,6 +113,9 @@ const TABLE: Record<CollectionName, string> = {
   habitLogs: "habit_logs",
   notes: "notes",
   library: "library_items",
+  purchases: "purchases",
+  gardenSpots: "garden_spots",
+  prefs: "user_prefs",
 };
 
 const TABLE_TO_COLL = Object.fromEntries(Object.entries(TABLE).map(([k, v]) => [v, k])) as Record<string, CollectionName>;
@@ -189,7 +192,7 @@ export class SupabasePersistence implements Persistence {
       if (op.type === "upsert") {
         // Phiên tập trung là bất biến: chỉ thêm mới, bỏ qua nếu đã tồn tại (chống ghi trùng)
         const { error } =
-          op.coll === "focusSessions"
+          op.coll === "focusSessions" || op.coll === "purchases"
             ? await this.sb.from(TABLE[op.coll]).upsert(toRow(op.item, this.userId), { ignoreDuplicates: true })
             : await this.sb.from(TABLE[op.coll]).upsert(toRow(op.item, this.userId));
         if (error) throw error;
@@ -206,7 +209,7 @@ export class SupabasePersistence implements Persistence {
           if (this.missingTables.includes(TABLE[c])) continue;
           const rows = op.state[c].map((it) => toRow(it, this.userId));
           if (rows.length) {
-            const { error } = await this.sb.from(TABLE[c]).upsert(rows, c === "focusSessions" ? { ignoreDuplicates: true } : undefined);
+            const { error } = await this.sb.from(TABLE[c]).upsert(rows, c === "focusSessions" || c === "purchases" ? { ignoreDuplicates: true } : undefined);
             if (error) throw error;
           }
         }

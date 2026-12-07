@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { cn, fmt, formatClock, LEVEL_LABEL } from "@/lib/utils";
 import { useStore } from "@/store/store";
+import { getItem } from "@/lib/shop";
 import { useFocus } from "@/components/focus/focus-provider";
 import { Logo } from "./logo";
 import { MOBILE_NAV, NAV, type NavItem } from "./nav";
@@ -37,13 +38,22 @@ function initials(name: string) {
   return ((parts[0][0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-export function Avatar({ name, url, className }: { name: string; url?: string | null; className?: string }) {
-  if (url)
+export function Avatar({ name, url, className, emoji, frame }: { name: string; url?: string | null; className?: string; emoji?: string; frame?: string }) {
+  const inner = emoji ? (
+    <span className={cn("flex size-9 items-center justify-center rounded-full bg-secondary text-xl leading-none", className)}>{emoji}</span>
+  ) : url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} alt="" className={cn("size-9 rounded-full object-cover", className)} referrerPolicy="no-referrer" />;
+    <img src={url} alt="" className={cn("size-9 rounded-full object-cover", className)} referrerPolicy="no-referrer" />
+  ) : (
+    <span className={cn("flex size-9 items-center justify-center rounded-full bg-brand-yellow text-xs font-bold text-[#0F3B27]", className)}>{initials(name)}</span>
+  );
+  if (!frame) return inner;
   return (
-    <span className={cn("flex size-9 items-center justify-center rounded-full bg-brand-yellow text-xs font-bold text-[#0F3B27]", className)}>
-      {initials(name)}
+    <span
+      className="inline-flex rounded-full p-[2.5px]"
+      style={{ background: frame === "rainbow" ? "conic-gradient(#FF7036, #FFC700, #92FF5F, #1F9C96, #2B6CD8, #9B59D0, #D6409F, #FF7036)" : frame }}
+    >
+      <span className="inline-flex rounded-full bg-card p-[1.5px]">{inner}</span>
     </span>
   );
 }
@@ -180,7 +190,7 @@ function RunningTimerChip() {
 }
 
 function Header({ onMenu }: { onMenu: () => void }) {
-  const { derived, data, updateProfile, user, mode, signOut, displayName } = useStore();
+  const { derived, data, updateProfile, user, mode, signOut, displayName, pref } = useStore();
   const upcoming = useUpcoming();
   const router = useRouter();
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
@@ -203,10 +213,10 @@ function Header({ onMenu }: { onMenu: () => void }) {
           <Flame className={cn("size-4", derived.streak.activeToday ? "text-[#FF7036]" : "text-muted-fg")} />
           <span className="tabular">{derived.streak.current}</span>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1.5 text-sm font-semibold shadow-soft ring-1 ring-border" title="Số xu hiện có">
+        <Link href="/shop" className="flex items-center gap-1 rounded-full bg-card px-2.5 py-1.5 text-sm font-semibold shadow-soft ring-1 ring-border transition hover:ring-border-strong" title="Số xu hiện có · mở Cửa hàng">
           <Coins className="size-4 text-[#C99A3B]" />
-          <span className="tabular">{derived.coins.total}</span>
-        </div>
+          <span className="tabular">{derived.balance}</span>
+        </Link>
 
         <Popover
           className="w-80"
@@ -251,7 +261,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
         <Popover
           trigger={({ toggle }) => (
             <button onClick={toggle} aria-label="Tài khoản" className="relative rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-border">
-              <Avatar name={displayName} url={user?.avatarUrl} />
+              <Avatar name={displayName} url={user?.avatarUrl} emoji={getItem(pref("avatar"))?.value} frame={getItem(pref("avatarFrame"))?.value} />
               <span className={cn("absolute right-0 bottom-0 size-2.5 rounded-full ring-2 ring-card", mode === "account" ? "bg-[#2F9E5B]" : "bg-muted-fg")} />
             </button>
           )}

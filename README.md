@@ -28,7 +28,19 @@ quản lý nhiệm vụ, đồng hồ tập trung và gamification (trồng cây
 
 Thanh tìm kiếm trên header tìm cả nhiệm vụ, mục tiêu, sự kiện, ghi chú, tài liệu và thói quen.
 
-Các trang Phase 3–4 (Khu vườn, Thành tựu, Cửa hàng, Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "Sắp có".
+## Phase 3 – Gamification (đã có)
+
+| Trang | Tính năng |
+| --- | --- |
+| **Khu vườn** | Cảnh vườn SVG với mọi cây đã trồng, xem theo ngày / tuần / tháng / năm, kéo thả sắp xếp vị trí, đặt vật trang trí, đổi chủ đề (xuân, hè, thu, đông, đêm sao), bộ sưu tập loại cây, tiến trình và các giai đoạn phát triển, tải / chia sẻ ảnh khu vườn |
+| **Cửa hàng** | Số dư xu và nguồn xu, hạt giống hoa (Hướng dương, Tulip, Lavender), hạt giống cây, cây đặc biệt & giới hạn theo mùa, vật trang trí, chủ đề vườn, giao diện đồng hồ, giao diện website, avatar & khung, lịch sử giao dịch |
+| **Thành tựu** | 15 huy hiệu (Bước đầu tiên, Kiên trì, Kỷ luật, Tập trung sâu, Bậc thầy nhiệm vụ, Nhà làm vườn, Khu rừng nhỏ, Chinh phục mục tiêu…), tiến độ từng huy hiệu, thưởng xu, thông báo khi mở khóa |
+
+**Xu:** số dư = xu từ phiên tập trung + mục tiêu + streak + thành tựu − xu đã tiêu. Mọi khoản kiếm được đều tính
+từ dữ liệu gốc nên không thể cộng trùng. Khi mua, máy chủ kiểm tra giá theo `shop_catalog`, mùa bán, vật phẩm
+đã sở hữu và giới hạn số xu có thể kiếm được; giao dịch không thể sửa hay xóa.
+
+Các trang Phase 4 (Cộng đồng, Phòng học chung, Hồ sơ) đã có trong menu với trang "Sắp có".
 
 ### Quy tắc nghiệp vụ đã đảm bảo
 
@@ -59,7 +71,8 @@ npm run dev                  # http://localhost:3000
 
 1. Tạo project tại https://supabase.com (gói miễn phí).
 2. **SQL Editor** → dán và chạy toàn bộ `supabase/migrations/0001_init.sql`, sau đó chạy tiếp
-   `supabase/migrations/0002_phase2.sql` (bảng thói quen, ghi chú, tài liệu và kho file riêng tư `library`).
+   `supabase/migrations/0002_phase2.sql` (bảng thói quen, ghi chú, tài liệu và kho file riêng tư `library`)
+   và `supabase/migrations/0003_phase3.sql` (cửa hàng, giao dịch xu, vị trí khu vườn, tùy chọn trang bị).
 3. **Settings → API**: copy *Project URL* và *Publishable key* vào `.env.local`.
 4. **Authentication → URL Configuration**: Site URL = domain của bạn; thêm Redirect URLs
    `http://localhost:3000/**` và `https://<domain>/**`.

@@ -221,6 +221,31 @@ export interface LibraryItem {
   updatedAt: string;
 }
 
+// ---------------- Phase 3 ----------------
+
+/** Giao dịch mua vật phẩm (chỉ thêm, không sửa) */
+export interface Purchase {
+  id: ID;
+  itemId: string;
+  price: number;
+  createdAt: string;
+}
+
+/** Vị trí một cây (id = id phiên tập trung) hoặc vật trang trí (id = id giao dịch) trong khu vườn, tính theo % */
+export interface GardenSpot {
+  id: ID;
+  x: number;
+  y: number;
+  updatedAt: string;
+}
+
+/** Tùy chọn trang bị: chủ đề vườn, giao diện đồng hồ, avatar… (id = tên tùy chọn) */
+export interface Pref {
+  id: string;
+  value: string;
+  updatedAt: string;
+}
+
 export interface DataState {
   goals: Goal[];
   tasks: Task[];
@@ -232,6 +257,9 @@ export interface DataState {
   habitLogs: HabitLog[];
   notes: Note[];
   library: LibraryItem[];
+  purchases: Purchase[];
+  gardenSpots: GardenSpot[];
+  prefs: Pref[];
   profile: Profile;
 }
 

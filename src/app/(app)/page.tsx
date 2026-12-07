@@ -11,6 +11,7 @@ import { FocusTimer } from "@/components/focus/focus-timer";
 import { TaskRow } from "@/components/tasks/task-row";
 import { FocusChart } from "@/components/dashboard/focus-chart";
 import { Plant } from "@/components/garden/plant";
+import { GardenScene, defaultSpot } from "@/components/garden/garden-scene";
 import { capitalize, fmt, formatHoursShort, greeting, hourIn, LEVEL_LABEL, parseDay, periodLabel, periodStartOf } from "@/lib/utils";
 import { lastNDays, comparePriority, tasksForDay } from "@/lib/logic";
 import { newTask } from "@/lib/defaults";
@@ -137,7 +138,8 @@ function TodayTasks() {
 }
 
 export default function DashboardPage() {
-  const { data, today, tz, derived, displayName } = useStore();
+  const { data, today, tz, derived, displayName, pref } = useStore();
+  const spots = useMemo(() => new Map(data.gardenSpots.map((g) => [g.id, g])), [data.gardenSpots]);
   const [hour, setHour] = useState(9);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -240,18 +242,28 @@ export default function DashboardPage() {
           subtitle={`${derived.treeCount} cây · ${trees.filter((t) => t.localDate === today).length} cây hôm nay`}
         />
         <div className="px-5 pb-5">
-          <div className="relative flex min-h-48 flex-wrap items-end gap-1 overflow-hidden rounded-[16px] bg-gradient-to-b from-[#DFF7F5] via-[#EAF9EC] to-[#CFF1D2] px-4 pt-10 pb-3 dark:from-[#0b2f22] dark:via-[#0f3b27] dark:to-[#155034]">
-            <div aria-hidden className="absolute top-4 right-6 size-10 rounded-full bg-[#FFC700] shadow-[0_0_40px_10px_rgba(255,199,0,0.35)] dark:bg-[#FFC700]/80" />
-            <div aria-hidden className="absolute inset-x-0 bottom-0 h-4 bg-[#9ED98A]/60 dark:bg-[#1D6B45]/60" />
-            {trees.length === 0 ? (
-              <div className="relative flex w-full items-center gap-4 pb-4">
-                <Plant species="oak" stage={0} className="size-16" />
-                <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
-              </div>
-            ) : (
-              trees.slice(0, 40).map((t) => <Plant key={t.id} species={t.plantedSpecies!} stage={3} className="relative size-14" />)
-            )}
-          </div>
+          {trees.length === 0 ? (
+            <div className="relative flex min-h-40 items-center gap-4 overflow-hidden rounded-[16px] bg-gradient-to-b from-[#DFF7F5] via-[#EAF9EC] to-[#CFF1D2] px-5 dark:from-[#0b2f22] dark:via-[#0f3b27] dark:to-[#155034]">
+              <Plant species="oak" stage={0} className="size-16" />
+              <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
+            </div>
+          ) : (
+            <Link href="/garden" className="block overflow-hidden rounded-[16px] transition hover:brightness-[1.02]" aria-label="Mở khu vườn">
+              <GardenScene
+                themeId={pref("gardenTheme")}
+                className="block h-auto max-h-72 w-full"
+                objects={[
+                  ...trees.slice(0, 60).map((t, i, arr) => {
+                    const sp = spots.get(t.id) ?? defaultSpot(t.id, i, arr.length);
+                    return { id: t.id, kind: "tree" as const, ref: t.plantedSpecies!, x: sp.x, y: sp.y };
+                  }),
+                  ...data.purchases
+                    .filter((p) => p.itemId.startsWith("decor:") && spots.has(p.id))
+                    .map((p) => ({ id: p.id, kind: "decor" as const, ref: p.itemId, x: spots.get(p.id)!.x, y: spots.get(p.id)!.y })),
+                ]}
+              />
+            </Link>
+          )}
         </div>
       </Card>
     </div>

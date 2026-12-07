@@ -46,6 +46,9 @@ export function emptyState(): DataState {
     habitLogs: [],
     notes: [],
     library: [],
+    purchases: [],
+    gardenSpots: [],
+    prefs: [],
     profile: defaultProfile(),
   };
 }

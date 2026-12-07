@@ -7,6 +7,7 @@ import type { TimerMode } from "@/lib/types";
 import { cn, formatClock } from "@/lib/utils";
 import { AMBIENT_OPTIONS, currentAmbient, playAmbient, setAmbientVolume, stopAmbient, type AmbientKind } from "@/lib/audio";
 import { useStore } from "@/store/store";
+import { FREE_SEEDS, getItem } from "@/lib/shop";
 import { useFocus } from "./focus-provider";
 import { Plant, SPECIES, STAGE_LABEL, stageFromProgress } from "@/components/garden/plant";
 import { Button } from "@/components/ui/button";
@@ -173,7 +174,9 @@ export function AmbientPanel({ compact = false }: { compact?: boolean }) {
 }
 
 export function FocusTimer({ compact = false }: { compact?: boolean }) {
-  const { data, setTaskStatus } = useStore();
+  const { data, setTaskStatus, derived, pref } = useStore();
+  const skin = getItem(pref("timerSkin"))?.value;
+  const seeds = SPECIES.filter((sp) => FREE_SEEDS.includes(sp.id) || derived.owned.has(`seed:${sp.id}`));
   const f = useFocus();
   const { state } = f;
   const [settings, setSettings] = useState(false);
@@ -238,7 +241,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
       )}
 
       <div className="relative my-6 max-w-[86vw]" style={{ width: size, aspectRatio: "1" }}>
-        <Ring progress={isFocus ? growth : f.progress} size={size} stroke={compact ? 10 : 14} color={isFocus ? "var(--primary)" : "var(--accent)"} />
+        <Ring progress={isFocus ? growth : f.progress} size={size} stroke={compact ? 10 : 14} color={isFocus ? (skin ?? "var(--primary)") : "var(--accent)"} />
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <Plant species={state.seed} stage={isFocus ? stage : 3} className={compact ? "size-24" : "size-40"} />
           <p className={cn("tabular font-semibold tracking-tight", compact ? "text-5xl" : "text-7xl")}>{formatClock(shown / 1000)}</p>
@@ -327,7 +330,7 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
           <div className="sm:col-span-2">
             <p className="mb-1.5 text-xs font-medium text-muted-fg">Hạt giống sẽ trồng {!idle && "(đổi được khi chưa bắt đầu)"}</p>
             <div className="flex flex-wrap gap-2">
-              {SPECIES.map((s) => (
+              {seeds.map((s) => (
                 <button
                   key={s.id}
                   disabled={!idle}
@@ -341,6 +344,11 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
                   {s.name}
                 </button>
               ))}
+              {seeds.length < SPECIES.length && (
+                <Link href="/shop" className="flex items-center rounded-full border border-dashed border-border-strong px-3 py-1 text-sm text-muted-fg hover:text-fg">
+                  + Thêm hạt giống
+                </Link>
+              )}
             </div>
           </div>
           {task && task.status !== "done" && (

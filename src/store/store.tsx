@@ -25,6 +25,8 @@ import {
 import { dateKey, nextOccurrence, nowISO, parseDay, toDayKey, uid } from "@/lib/utils";
 import { getSupabase, supabaseConfigured } from "@/lib/supabase";
 import { deleteFile, migrateGuestFiles } from "@/lib/files";
+import { computeAchievements, type AchievementState } from "@/lib/achievements";
+import { getItem, inSeason, PREF_DEFAULTS, type PrefKey } from "@/lib/shop";
 import { useToast } from "@/components/ui/toast";
 import {
   GUEST_KEY,
@@ -51,6 +53,14 @@ interface Derived {
   focusByDay: Map<string, number>;
   totalFocusSeconds: number;
   treeCount: number;
+  achievements: AchievementState[];
+  /** Xu kiếm được (phiên tập trung + mục tiêu + streak + thành tựu) */
+  earned: number;
+  achievementCoins: number;
+  spent: number;
+  balance: number;
+  /** Id vật phẩm đã sở hữu */
+  owned: Set<string>;
 }
 
 interface StoreValue {
@@ -68,6 +78,9 @@ interface StoreValue {
   addFocusSession: (s: FocusSession) => boolean;
   signOut: () => Promise<void>;
   displayName: string;
+  buy: (itemId: string) => { ok: true } | { ok: false; reason: string };
+  pref: (key: PrefKey) => string;
+  setPref: (key: PrefKey, value: string) => void;
 }
 
 const StoreCtx = createContext<StoreValue | null>(null);
@@ -186,7 +199,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           toast({
             kind: "error",
             title: "Cần cập nhật cơ sở dữ liệu",
-            description: "Hãy chạy file supabase/migrations/0002_phase2.sql trong Supabase SQL Editor để dùng Thói quen, Ghi chú và Tài liệu.",
+            description: `Hãy chạy các file migration mới (0002_phase2.sql, 0003_phase3.sql) trong Supabase SQL Editor. Bảng còn thiếu: ${p.missingTables.join(", ")}.`,
           });
         }
         if (!state.profile.displayName && u) {
@@ -363,7 +376,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const focusByDay = focusSecondsByDay(data.focusSessions);
     const streak = computeStreak(focusByDay, today);
     const coins = computeCoins(data, progress, streak);
+    const achievements = computeAchievements(data, { streak, focusByDay, progress, tz: data.profile.timezone, today });
+    const achievementCoins = achievements.filter((a) => a.unlocked).reduce((a, x) => a + x.reward, 0);
+    const earned = coins.total + achievementCoins;
+    const spent = data.purchases.reduce((a, p) => a + p.price, 0);
     return {
+      achievements,
+      achievementCoins,
+      earned,
+      spent,
+      balance: Math.max(0, earned - spent),
+      owned: new Set(data.purchases.map((p) => p.itemId)),
       progress,
       focusByDay,
       streak,
@@ -374,6 +397,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [data, today]);
 
   const displayName = data.profile.displayName || user?.name || "";
+
+  const buy = useCallback(
+    (itemId: string): { ok: true } | { ok: false; reason: string } => {
+      const item = getItem(itemId);
+      if (!item) return { ok: false, reason: "Vật phẩm không tồn tại" };
+      if (!inSeason(item)) return { ok: false, reason: "Vật phẩm này chỉ bán theo mùa" };
+      if (!item.stackable && dataRef.current.purchases.some((p) => p.itemId === itemId)) return { ok: false, reason: "Bạn đã sở hữu vật phẩm này" };
+      if (derived.balance < item.price) return { ok: false, reason: `Bạn cần thêm ${item.price - derived.balance} xu` };
+      upsert("purchases", { id: uid(), itemId, price: item.price, createdAt: nowISO() });
+      return { ok: true };
+    },
+    [derived.balance, upsert],
+  );
+
+  const pref = useCallback((key: PrefKey) => data.prefs.find((p) => p.id === key)?.value ?? PREF_DEFAULTS[key], [data.prefs]);
+  const setPref = useCallback((key: PrefKey, value: string) => upsert("prefs", { id: key, value, updatedAt: nowISO() }), [upsert]);
+
+  // Thông báo khi mở khóa thành tựu mới
+  const unlockedKey = derived.achievements.filter((a) => a.unlocked).map((a) => a.id).join(",");
+  useEffect(() => {
+    if (!ready) return;
+    const key = `planmi:ach:seen:${user?.id ?? "guest"}`;
+    const raw = localStorage.getItem(key);
+    const now = unlockedKey ? unlockedKey.split(",") : [];
+    if (raw === null) {
+      localStorage.setItem(key, now.join(","));
+      return;
+    }
+    const seen = new Set(raw ? raw.split(",") : []);
+    const fresh = derived.achievements.filter((a) => a.unlocked && !seen.has(a.id));
+    for (const a of fresh) toast({ kind: "success", title: `${a.icon} Mở khóa thành tựu “${a.name}”`, description: `+${a.reward} xu thưởng` });
+    if (fresh.length || now.length !== seen.size) localStorage.setItem(key, now.join(","));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unlockedKey, ready, user?.id]);
+
+  // Áp dụng giao diện website đã chọn
+  const siteTheme = pref("siteTheme");
+  useEffect(() => {
+    const v = siteTheme.replace(/^site:/, "");
+    if (v && v !== "classic") document.documentElement.dataset.site = v;
+    else delete document.documentElement.dataset.site;
+  }, [siteTheme]);
 
   const value: StoreValue = {
     ready,
@@ -390,6 +455,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addFocusSession,
     signOut,
     displayName,
+    buy,
+    pref,
+    setPref,
   };
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

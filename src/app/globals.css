@@ -255,3 +255,11 @@ body {
   height: 0;
   pointer-events: none;
 }
+
+/* ---------- Giao diện website mua trong Cửa hàng ---------- */
+:root[data-site="ocean"] { --secondary: #cdf2ee; --sidebar-active: #cdf2ee; --accent: #5fe3d8; --info-soft: #d9f5ff; }
+:root[data-site="sunset"] { --secondary: #ffe2cc; --sidebar-active: #ffe2cc; --accent: #ffb36b; --info-soft: #fff0d6; }
+:root[data-site="lavender"] { --secondary: #ebdfff; --sidebar-active: #ebdfff; --accent: #c9a7ff; --info-soft: #f1e8ff; }
+:root.dark[data-site="ocean"] { --primary: #5fe3d8; --primary-strong: #5fe3d8; --accent: #5fe3d8; --sidebar-active: #5fe3d8; --secondary: #155a57; }
+:root.dark[data-site="sunset"] { --primary: #ffb36b; --primary-strong: #ffb36b; --accent: #ffb36b; --sidebar-active: #ffb36b; --secondary: #5a3a1d; }
+:root.dark[data-site="lavender"] { --primary: #c9a7ff; --primary-strong: #c9a7ff; --accent: #c9a7ff; --sidebar-active: #c9a7ff; --secondary: #3f2f63; }
