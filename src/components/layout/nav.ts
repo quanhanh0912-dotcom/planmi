@@ -9,6 +9,7 @@ import {
   UserRound,
   Repeat,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   Target,
   Timer,
@@ -77,4 +78,4 @@ export const MOBILE_NAV: NavItem[] = [
   NAV[1].items[2],
 ];
 
-export const ALL_ITEMS = [...NAV.flatMap((g) => g.items), SETTINGS_ITEM, { href: "/profile", label: "Hồ sơ cá nhân", icon: UserRound, phase: 1 }];
+export const ALL_ITEMS = [...NAV.flatMap((g) => g.items), SETTINGS_ITEM, { href: "/profile", label: "Hồ sơ cá nhân", icon: UserRound, phase: 1 }, { href: "/admin", label: "Quản trị", icon: ShieldCheck, phase: 1 }];

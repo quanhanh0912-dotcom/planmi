@@ -59,6 +59,8 @@ interface Derived {
   /** Xu kiếm được (phiên tập trung + mục tiêu + streak + thành tựu) */
   earned: number;
   achievementCoins: number;
+  /** Xu admin cộng / trừ */
+  adjusted: number;
   spent: number;
   balance: number;
   /** Id vật phẩm đã sở hữu */
@@ -387,11 +389,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const coins = computeCoins(data, progress, streak);
     const achievements = computeAchievements(data, { streak, focusByDay, progress, tz: data.profile.timezone, today });
     const achievementCoins = achievements.filter((a) => a.unlocked).reduce((a, x) => a + x.reward, 0);
-    const earned = coins.total + achievementCoins;
+    const adjusted = data.coinAdjustments.reduce((a, c) => a + c.amount, 0);
+    const earned = coins.total + achievementCoins + adjusted;
     const spent = data.purchases.reduce((a, p) => a + p.price, 0);
     return {
       achievements,
       achievementCoins,
+      adjusted,
       earned,
       spent,
       balance: Math.max(0, earned - spent),

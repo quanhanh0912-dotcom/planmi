@@ -12,7 +12,7 @@ import { FocusSettingsDialog } from "@/components/focus/focus-timer";
 import { useToast } from "@/components/ui/toast";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
 import { CommunityPrivacy } from "@/components/community/privacy-settings";
-import { GUEST_KEY, COLLECTIONS } from "@/store/persistence";
+import { GUEST_KEY, COLLECTIONS, READONLY } from "@/store/persistence";
 import type { Profile } from "@/lib/types";
 
 const TIMEZONES = ["Asia/Ho_Chi_Minh", "Asia/Bangkok", "Asia/Singapore", "Asia/Tokyo", "Asia/Seoul", "Australia/Sydney", "Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "UTC"];
@@ -40,7 +40,7 @@ export default function SettingsPage() {
   };
 
   const wipe = () => {
-    for (const c of COLLECTIONS) for (const it of data[c]) remove(c, it.id);
+    for (const c of COLLECTIONS) if (!READONLY.includes(c)) for (const it of data[c]) remove(c, it.id);
     if (mode === "guest") localStorage.removeItem(GUEST_KEY);
     toast({ kind: "info", title: "Đã xóa toàn bộ dữ liệu học tập" });
   };

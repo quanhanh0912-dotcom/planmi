@@ -226,6 +226,15 @@ export interface LibraryItem {
 // ---------------- Phase 3 ----------------
 
 /** Giao dịch mua vật phẩm (chỉ thêm, không sửa) */
+/** Xu do admin cộng (amount > 0) hoặc trừ (amount < 0) – chỉ đọc với người dùng */
+export interface CoinAdjustment {
+  id: ID;
+  amount: number;
+  reason: string;
+  createdBy?: string | null;
+  createdAt: string;
+}
+
 export interface Purchase {
   id: ID;
   itemId: string;
@@ -260,6 +269,7 @@ export interface DataState {
   notes: Note[];
   library: LibraryItem[];
   purchases: Purchase[];
+  coinAdjustments: CoinAdjustment[];
   gardenSpots: GardenSpot[];
   prefs: Pref[];
   profile: Profile;

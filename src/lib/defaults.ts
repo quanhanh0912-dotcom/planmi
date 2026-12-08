@@ -47,6 +47,7 @@ export function emptyState(): DataState {
     notes: [],
     library: [],
     purchases: [],
+    coinAdjustments: [],
     gardenSpots: [],
     prefs: [],
     profile: defaultProfile(),

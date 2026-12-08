@@ -193,6 +193,7 @@ export default function ShopPage() {
               ["Mục tiêu", derived.coins.goals],
               ["Streak", derived.coins.streak],
               ["Thành tựu", derived.achievementCoins],
+              ...(derived.adjusted ? [["Quà từ Planmi", derived.adjusted]] : []),
             ].map(([l, v]) => (
               <span key={l} className="rounded-full bg-white/55 px-3 py-1">
                 {l}: {v}

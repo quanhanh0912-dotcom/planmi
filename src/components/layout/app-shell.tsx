@@ -17,6 +17,7 @@ import {
   Plus,
   Search,
   Settings,
+  ShieldCheck,
   Sun,
   X,
 } from "lucide-react";
@@ -30,6 +31,8 @@ import { useQuickCreate } from "./quick-create";
 import { useReminderScheduler, useUpcoming } from "./reminders";
 import { MenuItem, Popover } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
+import { useIsAdmin } from "@/lib/admin";
+import { AdminSideEffects } from "@/components/admin/side-effects";
 
 const COLLAPSE_KEY = "planmi:sidebar-collapsed";
 
@@ -81,7 +84,11 @@ function NavLink({ item, collapsed, onNavigate }: { item: NavItem; collapsed: bo
   );
 }
 
+const ADMIN_ITEM: NavItem = { href: "/admin", label: "Quản trị", icon: ShieldCheck, phase: 1 };
+
 function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const { user, mode } = useStore();
+  const isAdmin = useIsAdmin(mode === "account" ? user?.id : null);
   return (
     <nav className="sidebar-scroll flex-1 space-y-5 overflow-y-auto px-3 pt-2 pb-6">
       {NAV.map((g) => (
@@ -98,6 +105,16 @@ function SidebarContent({ collapsed, onNavigate }: { collapsed: boolean; onNavig
           </div>
         </div>
       ))}
+      {isAdmin && (
+        <div>
+          {!collapsed ? (
+            <p className="mb-1 px-3 text-[11px] font-semibold tracking-wider text-sidebar-muted uppercase">Admin</p>
+          ) : (
+            <div className="mx-auto mb-2 h-px w-6 bg-sidebar-border" />
+          )}
+          <NavLink item={ADMIN_ITEM} collapsed={collapsed} onNavigate={onNavigate} />
+        </div>
+      )}
     </nav>
   );
 }
@@ -192,6 +209,7 @@ function RunningTimerChip() {
 
 function Header({ onMenu }: { onMenu: () => void }) {
   const { derived, data, updateProfile, user, mode, signOut, displayName, pref } = useStore();
+  const isAdmin = useIsAdmin(mode === "account" ? user?.id : null);
   const upcoming = useUpcoming();
   const router = useRouter();
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
@@ -294,6 +312,9 @@ function Header({ onMenu }: { onMenu: () => void }) {
                   {dark ? "Giao diện sáng" : "Giao diện tối"}
                 </MenuItem>
                 <MenuItem icon={<Settings />} onClick={() => (close(), router.push("/settings"))}>Cài đặt</MenuItem>
+                {isAdmin && (
+                  <MenuItem icon={<ShieldCheck />} onClick={() => (close(), router.push("/admin"))}>Trang quản trị</MenuItem>
+                )}
                 <div className="my-1 h-px bg-border" />
                 <MenuItem
                   icon={<LogOut />}
@@ -397,6 +418,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
+      <AdminSideEffects />
       <aside
         className={cn(
           "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:flex",

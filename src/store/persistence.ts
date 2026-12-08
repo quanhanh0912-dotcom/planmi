@@ -27,9 +27,11 @@ export interface Persistence {
   subscribe(cb: (c: RemoteChange) => void): () => void;
 }
 
-export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions", "habits", "habitLogs", "library", "notes", "purchases", "gardenSpots", "prefs"];
+export const COLLECTIONS: CollectionName[] = ["goals", "tasks", "events", "dayNotes", "reviews", "focusSessions", "habits", "habitLogs", "library", "notes", "purchases", "gardenSpots", "prefs", "coinAdjustments"];
 /** Bảng của Phase 2: nếu chưa chạy migration 0002 thì coi như rỗng thay vì lỗi toàn bộ */
-const OPTIONAL: CollectionName[] = ["habits", "habitLogs", "notes", "library", "purchases", "gardenSpots", "prefs"];
+const OPTIONAL: CollectionName[] = ["habits", "habitLogs", "notes", "library", "purchases", "gardenSpots", "prefs", "coinAdjustments"];
+/** Chỉ đọc: người dùng không tự ghi được (admin ghi qua hàm máy chủ) */
+export const READONLY: CollectionName[] = ["coinAdjustments"];
 
 // ---------------- Khách ----------------
 
@@ -116,6 +118,7 @@ const TABLE: Record<CollectionName, string> = {
   purchases: "purchases",
   gardenSpots: "garden_spots",
   prefs: "user_prefs",
+  coinAdjustments: "coin_adjustments",
 };
 
 const TABLE_TO_COLL = Object.fromEntries(Object.entries(TABLE).map(([k, v]) => [v, k])) as Record<string, CollectionName>;
@@ -189,6 +192,7 @@ export class SupabasePersistence implements Persistence {
 
   private async applyNow(op: ChangeOp) {
     try {
+      if ((op.type === "upsert" || op.type === "remove") && READONLY.includes(op.coll)) return;
       if (op.type === "upsert") {
         // Phiên tập trung là bất biến: chỉ thêm mới, bỏ qua nếu đã tồn tại (chống ghi trùng)
         const { error } =
@@ -206,7 +210,7 @@ export class SupabasePersistence implements Persistence {
         if (error) throw error;
       } else if (op.type === "bulk") {
         for (const c of COLLECTIONS) {
-          if (this.missingTables.includes(TABLE[c])) continue;
+          if (this.missingTables.includes(TABLE[c]) || READONLY.includes(c)) continue;
           const rows = op.state[c].map((it) => toRow(it, this.userId));
           if (rows.length) {
             const { error } = await this.sb.from(TABLE[c]).upsert(rows, c === "focusSessions" || c === "purchases" ? { ignoreDuplicates: true } : undefined);
