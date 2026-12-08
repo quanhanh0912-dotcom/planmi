@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minimize2, Pause, Play, RotateCcw, Settings2, SkipForward, Square, Volume2, VolumeX } from "lucide-react";
 import type { TimerMode } from "@/lib/types";
 import { cn, formatClock } from "@/lib/utils";
+import { MIN_PLANT_SECONDS, TREE_TIERS, treeTier } from "@/lib/logic";
 import { AMBIENT_OPTIONS, currentAmbient, playAmbient, setAmbientVolume, stopAmbient, type AmbientKind } from "@/lib/audio";
 import { useStore } from "@/store/store";
 import { FREE_SEEDS, getItem } from "@/lib/shop";
@@ -14,29 +15,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Segmented, Select } from "@/components/ui/primitives";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 
-export const MODE_LABEL: Record<TimerMode, string> = { pomodoro: "Pomodoro", countdown: "Đếm ngược", stopwatch: "Bấm giờ" };
+const SLIDER_MIN = 5;
+const SLIDER_MAX = 120;
+const SLIDER_STEP = 5;
 
-function Ring({ progress, size, stroke, color }: { progress: number; size: number; stroke: number; color: string }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="size-full -rotate-90" aria-hidden>
-      <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--secondary)" strokeWidth={stroke} fill="none" />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke={color}
-        strokeWidth={stroke}
-        fill="none"
-        strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={c * (1 - progress)}
-        style={{ transition: "stroke-dashoffset 0.3s linear" }}
-      />
-    </svg>
-  );
-}
+export const MODE_LABEL: Record<TimerMode, string> = { pomodoro: "Pomodoro", countdown: "Đếm ngược", stopwatch: "Bấm giờ" };
 
 export function FocusSettingsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data, updateProfile } = useStore();
@@ -174,7 +157,7 @@ export function AmbientPanel({ compact = false }: { compact?: boolean }) {
 }
 
 export function FocusTimer({ compact = false }: { compact?: boolean }) {
-  const { data, setTaskStatus, derived, pref } = useStore();
+  const { data, setTaskStatus, derived, pref, updateProfile } = useStore();
   const skin = getItem(pref("timerSkin"))?.value;
   const seeds = SPECIES.filter((sp) => FREE_SEEDS.includes(sp.id) || derived.owned.has(`seed:${sp.id}`));
   const f = useFocus();
@@ -196,7 +179,18 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
   const isFocus = state.phase === "focus";
   const shown = f.remaining ?? f.elapsed;
   const growth = isFocus ? (state.mode === "stopwatch" ? Math.min(1, f.elapsed / (60 * 60_000)) : f.progress) : 1;
-  const stage = idle && isFocus ? 0 : stageFromProgress(growth);
+  // Cỡ cây theo thời lượng: chỉnh bằng thanh trượt khi chưa chạy
+  const canAdjust = idle && isFocus && state.mode !== "stopwatch";
+  const minutes = state.mode === "countdown" ? data.profile.countdownMinutes : data.profile.pomodoro.focusMinutes;
+  const setMinutes = (m: number) => {
+    const v = Math.max(SLIDER_MIN, Math.min(SLIDER_MAX, Math.round(m / SLIDER_STEP) * SLIDER_STEP));
+    if (state.mode === "countdown") updateProfile({ countdownMinutes: v });
+    else updateProfile({ pomodoro: { ...data.profile.pomodoro, focusMinutes: v } });
+  };
+  const tierSeconds = state.mode === "stopwatch" ? f.elapsed / 1000 : idle ? minutes * 60 : (state.targetMs ?? minutes * 60_000) / 1000;
+  const tier = treeTier(Math.max(tierSeconds, MIN_PLANT_SECONDS));
+  const tierInfo = TREE_TIERS[tier];
+  const stage = !isFocus ? tierInfo.stage : idle ? tierInfo.stage : (Math.min(tierInfo.stage, stageFromProgress(growth)) as 0 | 1 | 2 | 3);
   const phaseLabel = !isFocus
     ? state.phase === "long"
       ? "Nghỉ dài"
@@ -210,7 +204,6 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
     else f.finish();
   };
 
-  const size = compact ? 250 : 400;
 
   return (
     <div
@@ -240,17 +233,79 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      <div className="relative my-6 max-w-[86vw]" style={{ width: size, aspectRatio: "1" }}>
-        <Ring progress={isFocus ? growth : f.progress} size={size} stroke={compact ? 10 : 14} color={isFocus ? (skin ?? "var(--primary)") : "var(--accent)"} />
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <Plant species={state.seed} stage={isFocus ? stage : 3} className={compact ? "size-24" : "size-40"} />
-          <p className={cn("tabular font-semibold tracking-tight", compact ? "text-5xl" : "text-7xl")}>{formatClock(shown / 1000)}</p>
-          <p className={cn("mt-1 text-muted-fg", compact ? "text-sm" : "text-xs")}>
-            {phaseLabel}
-            {isFocus && !idle && ` · ${STAGE_LABEL[stage]}`}
-          </p>
+      <div className={cn("flex flex-col items-center", compact ? "my-3" : "mt-8 mb-2")}>
+        <div className={cn("flex items-end justify-center", compact ? "h-28" : "h-52")}>
+          <div className="origin-bottom transition-transform duration-500" style={{ transform: `scale(${0.78 + tierInfo.scale * 0.22})` }}>
+            <Plant species={state.seed} stage={stage} className={compact ? "size-28" : "size-52"} />
+          </div>
         </div>
+        <p
+          className={cn("tabular leading-none font-semibold tracking-tight", compact ? "mt-3 text-6xl" : "mt-10 text-[88px] sm:text-[112px]")}
+          style={skin && isFocus ? { color: skin } : undefined}
+        >
+          {formatClock(shown / 1000)}
+        </p>
+        <p className={cn("text-muted-fg", compact ? "mt-2 text-sm" : "mt-4 text-[15px]")}>
+          {phaseLabel}
+          {isFocus && !idle && ` · ${STAGE_LABEL[stage]}`}
+        </p>
       </div>
+
+      {!compact && state.mode !== "stopwatch" && isFocus && (
+        <div className={cn("mt-6 mb-8 w-full max-w-md", !canAdjust && "opacity-60")}>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Giảm 5 phút"
+              disabled={!canAdjust || minutes <= SLIDER_MIN}
+              onClick={() => setMinutes(minutes - SLIDER_STEP)}
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-lg font-bold hover:bg-card-muted disabled:opacity-40"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={SLIDER_MIN}
+              max={SLIDER_MAX}
+              step={SLIDER_STEP}
+              value={Math.max(SLIDER_MIN, Math.min(SLIDER_MAX, minutes))}
+              disabled={!canAdjust}
+              onChange={(e) => setMinutes(Number(e.target.value))}
+              aria-label="Thời lượng phiên tập trung (phút)"
+              className="pm-range flex-1"
+              style={{ ["--pm-range-fill" as string]: `${((Math.max(SLIDER_MIN, Math.min(SLIDER_MAX, minutes)) - SLIDER_MIN) / (SLIDER_MAX - SLIDER_MIN)) * 100}%` }}
+            />
+            <button
+              type="button"
+              aria-label="Tăng 5 phút"
+              disabled={!canAdjust || minutes >= SLIDER_MAX}
+              onClick={() => setMinutes(minutes + SLIDER_STEP)}
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-lg font-bold hover:bg-card-muted disabled:opacity-40"
+            >
+              +
+            </button>
+          </div>
+          <div className="mt-2 flex justify-between px-12 text-xs text-muted-fg">
+            <span>{SLIDER_MIN} phút</span>
+            <span>{SLIDER_MAX} phút</span>
+          </div>
+          <div className="mt-3 flex justify-center gap-1.5">
+            {TREE_TIERS.map((t, i) => (
+              <span
+                key={t.label}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                  i === tier ? "bg-primary-strong text-primary-fg" : "bg-card-muted text-muted-fg",
+                )}
+                title={t.range}
+              >
+                {t.label}
+                <span className="hidden sm:inline"> · {t.range}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex items-center gap-2">
         {idle && (

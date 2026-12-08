@@ -1,5 +1,6 @@
 "use client";
 
+import { treeTier } from "@/lib/logic";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, Lock, Move, Palette, Share2, Sprout, Trees } from "lucide-react";
@@ -43,7 +44,7 @@ export default function GardenPage() {
     const shownTrees = trees.slice(-MAX);
     const list: SceneObject[] = shownTrees.map((s, i) => {
       const sp = spots.get(s.id) ?? defaultSpot(s.id, i, shownTrees.length);
-      return { id: s.id, kind: "tree", ref: s.plantedSpecies!, x: sp.x, y: sp.y };
+      return { id: s.id, kind: "tree", ref: s.plantedSpecies!, x: sp.x, y: sp.y, tier: treeTier(s.focusSeconds) };
     });
     for (const p of decorPlaced) {
       const sp = spots.get(p.id)!;
@@ -97,7 +98,7 @@ export default function GardenPage() {
     <div className="space-y-5">
       <PageHeader
         title="Khu vườn"
-        description="Mỗi phiên tập trung trọn vẹn từ 10 phút là một cây mới trong khu vườn của bạn."
+        description="Mỗi phiên tập trung trọn vẹn từ 5 phút là một cây mới. Phiên càng dài, cây càng lớn: 5–25 phút mầm cây, 30–55 phút cây con, 60–85 phút cây lớn, 90–120 phút cây to."
         actions={
           <>
             <Button variant={editing ? "primary" : "outline"} onClick={() => setEditing((v) => !v)}>

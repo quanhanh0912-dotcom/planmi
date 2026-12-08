@@ -5,72 +5,88 @@ import { useEffect, useMemo, useState } from "react";
 import { BarChart3, CalendarRange, CheckSquare, Flame, Plus, Sprout, Target, Timer } from "lucide-react";
 import { useStore } from "@/store/store";
 import { useQuickCreate } from "@/components/layout/quick-create";
-import { Card, CardHeader, EmptyState, Input, Progress } from "@/components/ui/primitives";
+import { Card, CardHeader, Checkbox, EmptyState, Input, Progress } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
 import { FocusTimer } from "@/components/focus/focus-timer";
 import { TaskRow } from "@/components/tasks/task-row";
 import { FocusChart } from "@/components/dashboard/focus-chart";
+import { StreakOverview } from "@/components/dashboard/streak-overview";
 import { Plant } from "@/components/garden/plant";
 import { GardenScene, defaultSpot } from "@/components/garden/garden-scene";
-import { capitalize, fmt, formatHoursShort, greeting, hourIn, LEVEL_LABEL, parseDay, periodLabel, periodStartOf } from "@/lib/utils";
-import { lastNDays, comparePriority, tasksForDay } from "@/lib/logic";
-import { newTask } from "@/lib/defaults";
+import { capitalize, cn, fmt, nowISO, formatHoursShort, greeting, hourIn, LEVEL_LABEL, parseDay, periodLabel, periodStartOf } from "@/lib/utils";
+import { lastNDays, comparePriority, tasksForDay, treeTier } from "@/lib/logic";
+import { newGoal, newTask } from "@/lib/defaults";
 import type { GoalLevel } from "@/lib/types";
 
 const TONE = { green: "#2F9E5B", amber: "#E0A100", teal: "#1F9C96", orange: "#FF7036", lime: "#4FAE24" };
 
 function GoalLevelCard({ level, tone }: { level: GoalLevel; tone: string }) {
-  const { data, today, derived } = useStore();
+  const { data, today, derived, upsert } = useStore();
   const { openGoal } = useQuickCreate();
+  const [title, setTitle] = useState("");
   const ps = periodStartOf(level, parseDay(today), data.profile.weekStartsOn);
-  const goals = data.goals.filter((g) => g.level === level && g.periodStart === ps);
-  const avg = goals.length ? goals.reduce((a, g) => a + (derived.progress.get(g.id)?.progress ?? 0), 0) / goals.length : 0;
+  const goals = data.goals
+    .filter((g) => g.level === level && g.periodStart === ps)
+    .sort((x, y) => Number(x.done) - Number(y.done) || x.createdAt.localeCompare(y.createdAt));
+  const doneCount = goals.filter((g) => g.done || derived.progress.get(g.id)?.complete).length;
+  const avg = goals.length ? goals.reduce((a, g) => a + (g.done ? 1 : (derived.progress.get(g.id)?.progress ?? 0)), 0) / goals.length : 0;
+  const add = () => {
+    if (!title.trim()) return;
+    upsert("goals", newGoal(level, ps, { title: title.trim(), color: tone }));
+    setTitle("");
+  };
   return (
     <Card className="flex flex-1 flex-col">
       <CardHeader
         title={`Mục tiêu ${LEVEL_LABEL[level].toLowerCase()}`}
-        subtitle={periodLabel(level, ps)}
+        subtitle={goals.length ? `${periodLabel(level, ps)} · ${doneCount}/${goals.length} hoàn thành` : periodLabel(level, ps)}
         icon={level === "month" ? <CalendarRange /> : <Target />}
         tone={tone}
-        action={
-          goals.length ? (
-            <span className="tabular text-2xl font-extrabold" style={{ color: tone }}>{Math.round(avg * 100)}%</span>
-          ) : (
-            <Button variant="ghost" size="icon-sm" aria-label="Thêm mục tiêu" onClick={() => openGoal({ initial: { level, periodStart: ps } })}>
-              <Plus />
-            </Button>
-          )
-        }
+        action={goals.length ? <span className="tabular text-2xl font-extrabold" style={{ color: tone }}>{Math.round(avg * 100)}%</span> : undefined}
       />
-      <div className="px-5 pb-5">
+      <div className="flex flex-1 flex-col px-5 pb-4">
         <Progress value={avg} color={tone} />
-        {goals.length ? (
-          <ul className="mt-3 space-y-1.5">
-            {goals.slice(0, 3).map((g) => {
+        {goals.length > 0 && (
+          <ul className="mt-3 max-h-56 space-y-0.5 overflow-y-auto pr-1">
+            {goals.map((g) => {
               const info = derived.progress.get(g.id);
+              const done = g.done;
               return (
-                <li key={g.id}>
-                  <button onClick={() => openGoal({ goal: g })} className="flex w-full items-center gap-2.5 text-left text-[15px] hover:text-primary-strong">
-                    <span className="size-2 shrink-0 rounded-full" style={{ background: g.color }} />
-                    <span className={`flex-1 truncate ${info?.complete ? "text-muted-fg line-through" : ""}`}>{g.title}</span>
-                    <span className="tabular text-sm font-medium text-muted-fg">{Math.round((info?.progress ?? 0) * 100)}%</span>
+                <li key={g.id} className="group flex items-center gap-2.5 rounded-lg px-1 py-1.5 hover:bg-card-muted">
+                  <Checkbox
+                    checked={done}
+                    onChange={(v) => upsert("goals", { ...g, done: v, completedAt: v ? nowISO() : null })}
+                    label={`Hoàn thành mục tiêu ${g.title}`}
+                  />
+                  <button onClick={() => openGoal({ goal: g })} className="flex min-w-0 flex-1 items-center gap-2 text-left text-[15px]">
+                    <span className={cn("flex-1 truncate", done && "text-muted-fg line-through")}>{g.title}</span>
+                    {!done && (info?.taskCount || info?.childCount) ? (
+                      <span className="tabular text-sm font-medium text-muted-fg">{Math.round((info?.progress ?? 0) * 100)}%</span>
+                    ) : null}
                   </button>
                 </li>
               );
             })}
-            {goals.length > 3 && (
-              <li>
-                <Link href="/planner" className="text-xs text-muted-fg hover:text-fg">
-                  +{goals.length - 3} mục tiêu khác →
-                </Link>
-              </li>
-            )}
           </ul>
-        ) : (
-          <button onClick={() => openGoal({ initial: { level, periodStart: ps } })} className="mt-3 text-[15px] text-muted-fg hover:text-fg">
-            + Đặt mục tiêu cho {LEVEL_LABEL[level].toLowerCase()} này
-          </button>
         )}
+        <form
+          className="mt-auto flex gap-2 pt-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            add();
+          }}
+        >
+          <Input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={`Thêm mục tiêu ${LEVEL_LABEL[level].toLowerCase()} này…`}
+            className="h-9"
+            aria-label={`Thêm mục tiêu ${LEVEL_LABEL[level].toLowerCase()}`}
+          />
+          <Button type="submit" size="icon-sm" className="size-9" aria-label="Thêm mục tiêu" disabled={!title.trim()}>
+            <Plus />
+          </Button>
+        </form>
       </div>
     </Card>
   );
@@ -245,7 +261,7 @@ export default function DashboardPage() {
           {trees.length === 0 ? (
             <div className="relative flex min-h-40 items-center gap-4 overflow-hidden rounded-[16px] bg-gradient-to-b from-[#DFF7F5] via-[#EAF9EC] to-[#CFF1D2] px-5 dark:from-[#0b2f22] dark:via-[#0f3b27] dark:to-[#155034]">
               <Plant species="oak" stage={0} className="size-16" />
-              <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 10 phút để trồng cây nhé!</p>
+              <p className="text-sm text-muted-fg">Khu vườn đang chờ hạt giống đầu tiên. Hoàn thành một phiên tập trung từ 5 phút để trồng cây nhé!</p>
             </div>
           ) : (
             <Link href="/garden" className="block overflow-hidden rounded-[16px] transition hover:brightness-[1.02]" aria-label="Mở khu vườn">
@@ -255,7 +271,7 @@ export default function DashboardPage() {
                 objects={[
                   ...trees.slice(0, 60).map((t, i, arr) => {
                     const sp = spots.get(t.id) ?? defaultSpot(t.id, i, arr.length);
-                    return { id: t.id, kind: "tree" as const, ref: t.plantedSpecies!, x: sp.x, y: sp.y };
+                    return { id: t.id, kind: "tree" as const, ref: t.plantedSpecies!, x: sp.x, y: sp.y, tier: treeTier(t.focusSeconds) };
                   }),
                   ...data.purchases
                     .filter((p) => p.itemId.startsWith("decor:") && spots.has(p.id))
@@ -266,6 +282,9 @@ export default function DashboardPage() {
           )}
         </div>
       </Card>
+
+      {/* Tổng quan chuỗi ngày học */}
+      <StreakOverview />
     </div>
   );
 }

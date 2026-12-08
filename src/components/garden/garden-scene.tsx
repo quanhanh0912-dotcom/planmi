@@ -1,5 +1,6 @@
 "use client";
 
+import { TREE_TIERS } from "@/lib/logic";
 import { forwardRef, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { GARDEN_THEMES } from "@/lib/shop";
 import { Plant } from "./plant";
@@ -17,6 +18,8 @@ export interface SceneObject {
   ref: string;
   x: number; // %
   y: number; // %
+  /** Cỡ cây theo thời lượng phiên (0 mầm … 3 cây to); bỏ trống = cây trưởng thành */
+  tier?: number;
 }
 
 function hash(s: string) {
@@ -116,7 +119,8 @@ export const GardenScene = forwardRef<
       {shown.map((o) => {
         // vật ở xa (y nhỏ) thì nhỏ hơn
         const depth = 0.62 + ((o.y - GROUND_TOP) / (100 - GROUND_TOP)) * 0.5;
-        const size = baseSize * depth * (o.kind === "decor" ? 0.85 : 1);
+        const tier = o.kind === "tree" && o.tier !== undefined ? TREE_TIERS[o.tier] : undefined;
+        const size = baseSize * depth * (o.kind === "decor" ? 0.85 : (tier?.scale ?? 1));
         const cx = (o.x / 100) * SCENE_W;
         const cy = (o.y / 100) * SCENE_H;
         const box = { x: cx - size / 2, y: cy - size * 0.88, size };
@@ -131,7 +135,7 @@ export const GardenScene = forwardRef<
             }}
           >
             {editable && <ellipse cx={cx} cy={cy - 2} rx={size * 0.32} ry={size * 0.08} fill="none" stroke="#0F3B27" strokeOpacity="0.35" strokeDasharray="4 3" />}
-            {o.kind === "tree" ? <Plant species={o.ref} stage={3} box={box} /> : <Decor kind={o.ref} box={box} />}
+            {o.kind === "tree" ? <Plant species={o.ref} stage={tier?.stage ?? 3} box={box} /> : <Decor kind={o.ref} box={box} />}
           </g>
         );
       })}

@@ -30,7 +30,7 @@ import {
   type Room,
   type RoomMember,
 } from "@/lib/community";
-import { coinsForSession, MIN_REWARD_SECONDS } from "@/lib/logic";
+import { coinsForSession, MIN_PLANT_SECONDS } from "@/lib/logic";
 import { cn, dateKey, formatClock, nowISO, uid } from "@/lib/utils";
 
 export default function RoomPage({ params }: { params: Promise<{ id: string }> }) {
@@ -142,7 +142,7 @@ function RoomBody({ id, me }: { id: string; me: ProfileCard }) {
       if (!r || ms < 60_000 || busyRef.current) return;
       const end = Date.now();
       const focusSeconds = Math.round(ms / 1000);
-      const eligible = completed && focusSeconds >= MIN_REWARD_SECONDS;
+      const eligible = completed && focusSeconds >= MIN_PLANT_SECONDS;
       const ok = addFocusSession({
         id: uid(),
         mode: "pomodoro",

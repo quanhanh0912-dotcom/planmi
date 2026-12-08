@@ -8,7 +8,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { FocusSession, TimerMode } from "@/lib/types";
-import { coinsForSession, MAX_SESSION_SECONDS, MIN_REWARD_SECONDS } from "@/lib/logic";
+import { coinsForSession, MAX_SESSION_SECONDS, MIN_PLANT_SECONDS } from "@/lib/logic";
 import { dateKey, formatClock, nowISO, uid } from "@/lib/utils";
 import { playChime, unlockAudio } from "@/lib/audio";
 import { useStore } from "@/store/store";
@@ -160,7 +160,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
     (s: TimerState, endAt: number, focusMs: number, completed: boolean) => {
       const focusSeconds = Math.min(Math.round(focusMs / 1000), MAX_SESSION_SECONDS);
       if (focusSeconds < 60) return null; // dưới 1 phút: không ghi nhận
-      const eligible = completed && focusSeconds >= MIN_REWARD_SECONDS;
+      const eligible = completed && focusSeconds >= MIN_PLANT_SECONDS;
       const session: FocusSession = {
         id: s.sessionId,
         mode: s.mode,
@@ -316,7 +316,7 @@ export function FocusProvider({ children }: { children: ReactNode }) {
             : {
                 kind: "info",
                 title: `Đã ghi nhận ${Math.round(session.focusSeconds / 60)} phút tập trung`,
-                description: completed ? "Phiên dưới 10 phút nên chưa trồng được cây." : "Phiên kết thúc sớm nên cây không lớn được.",
+                description: completed ? "Phiên dưới 5 phút nên chưa trồng được cây." : "Phiên kết thúc sớm nên cây không lớn được.",
               },
         );
       }

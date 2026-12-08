@@ -7,8 +7,26 @@ import { addDaysKey, dateKey, nextOccurrence, parseDay, toDayKey } from "./utils
 
 /** Một ngày được tính vào streak khi tập trung đủ 10 phút */
 export const STREAK_MIN_SECONDS = 10 * 60;
-/** Phiên được trồng cây & nhận xu khi hoàn thành và dài tối thiểu 10 phút */
+/** Phiên nhận xu khi hoàn thành và dài tối thiểu 10 phút (1 xu / 10 phút) */
 export const MIN_REWARD_SECONDS = 10 * 60;
+/** Phiên được trồng cây khi hoàn thành và dài tối thiểu 5 phút */
+export const MIN_PLANT_SECONDS = 5 * 60;
+
+/** Cỡ cây theo thời lượng phiên: 5–25′ mầm · 30–55′ cây con · 60–85′ cây lớn · 90–120′ cây to */
+export type TreeTier = 0 | 1 | 2 | 3;
+export const TREE_TIERS: { label: string; range: string; stage: 1 | 2 | 3; scale: number }[] = [
+  { label: "Mầm cây", range: "5–25 phút", stage: 1, scale: 0.72 },
+  { label: "Cây con", range: "30–55 phút", stage: 2, scale: 0.88 },
+  { label: "Cây lớn", range: "60–85 phút", stage: 3, scale: 1 },
+  { label: "Cây to", range: "90–120 phút", stage: 3, scale: 1.32 },
+];
+export function treeTier(focusSeconds: number): TreeTier {
+  const m = Math.round(focusSeconds / 60);
+  if (m >= 90) return 3;
+  if (m >= 60) return 2;
+  if (m >= 30) return 1;
+  return 0;
+}
 /** Giới hạn tối đa một phiên bấm giờ để hạn chế gian lận */
 export const MAX_SESSION_SECONDS = 4 * 60 * 60;
 

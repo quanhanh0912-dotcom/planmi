@@ -263,3 +263,38 @@ body {
 :root.dark[data-site="ocean"] { --primary: #5fe3d8; --primary-strong: #5fe3d8; --accent: #5fe3d8; --sidebar-active: #5fe3d8; --secondary: #155a57; }
 :root.dark[data-site="sunset"] { --primary: #ffb36b; --primary-strong: #ffb36b; --accent: #ffb36b; --sidebar-active: #ffb36b; --secondary: #5a3a1d; }
 :root.dark[data-site="lavender"] { --primary: #c9a7ff; --primary-strong: #c9a7ff; --accent: #c9a7ff; --sidebar-active: #c9a7ff; --secondary: #3f2f63; }
+
+/* Thanh trượt chỉnh thời lượng Pomodoro */
+.pm-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--primary) 0 var(--pm-range-fill, 0%), var(--secondary) var(--pm-range-fill, 0%) 100%);
+  cursor: pointer;
+}
+.pm-range:disabled {
+  cursor: not-allowed;
+}
+.pm-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+}
+.pm-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--primary);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+}
+.pm-range:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}

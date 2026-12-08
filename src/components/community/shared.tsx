@@ -1,5 +1,6 @@
 "use client";
 
+import { treeTier } from "@/lib/logic";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
@@ -79,7 +80,7 @@ export function useMyGardenObjects(limit = 80): SceneObject[] {
     return [
       ...trees.map((t, i, arr) => {
         const sp = spots.get(t.id) ?? defaultSpot(t.id, i, arr.length);
-        return { id: t.id, kind: "tree" as const, ref: t.plantedSpecies!, x: Math.round(sp.x * 10) / 10, y: Math.round(sp.y * 10) / 10 };
+        return { id: t.id, kind: "tree" as const, ref: t.plantedSpecies!, x: Math.round(sp.x * 10) / 10, y: Math.round(sp.y * 10) / 10, tier: treeTier(t.focusSeconds) };
       }),
       ...data.purchases
         .filter((p) => p.itemId.startsWith("decor:") && spots.has(p.id))
