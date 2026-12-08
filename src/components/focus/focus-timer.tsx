@@ -73,10 +73,6 @@ export function FocusSettingsDialog({ open, onClose }: { open: boolean; onClose:
           <Checkbox checked={d.autoStartNext} onChange={(v) => setD({ ...d, autoStartNext: v })} />
           Tự động chuyển sang phiên học / nghỉ tiếp theo
         </label>
-        <p className="text-xs font-semibold tracking-wide text-muted-fg uppercase">Đếm ngược</p>
-        <Field label="Thời lượng mặc định (phút)">
-          <Input type="number" min={1} max={240} value={d.countdownMinutes} onChange={(e) => setD({ ...d, countdownMinutes: num(e.target.value, 1, 240) })} />
-        </Field>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={d.soundEnabled} onChange={(v) => setD({ ...d, soundEnabled: v })} />
           Âm thanh thông báo khi kết thúc phiên
@@ -190,7 +186,12 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
   const tierSeconds = state.mode === "stopwatch" ? f.elapsed / 1000 : idle ? minutes * 60 : (state.targetMs ?? minutes * 60_000) / 1000;
   const tier = treeTier(Math.max(tierSeconds, MIN_PLANT_SECONDS));
   const tierInfo = TREE_TIERS[tier];
-  const stage = !isFocus ? tierInfo.stage : idle ? tierInfo.stage : (Math.min(tierInfo.stage, stageFromProgress(growth)) as 0 | 1 | 2 | 3);
+  // Bấm giờ: cây lớn theo thời gian đã học (dưới 5 phút chỉ là hạt, trên 2 giờ vẫn là cây to)
+  const stage: 0 | 1 | 2 | 3 = !isFocus || (idle && state.mode !== "stopwatch")
+    ? tierInfo.stage
+    : state.mode === "stopwatch"
+      ? f.elapsed < MIN_PLANT_SECONDS * 1000 ? 0 : tierInfo.stage
+      : (Math.min(tierInfo.stage, stageFromProgress(growth)) as 0 | 1 | 2 | 3);
   const phaseLabel = !isFocus
     ? state.phase === "long"
       ? "Nghỉ dài"
@@ -214,13 +215,13 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
         <Segmented<TimerMode>
           value={state.mode}
           onChange={(m) => f.setMode(m)}
-          options={(["pomodoro", "countdown", "stopwatch"] as TimerMode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }))}
+          options={(["pomodoro", "stopwatch"] as TimerMode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }))}
           className={cn(!idle && "pointer-events-none opacity-60")}
         />
       )}
       {compact && (
         <div className="mb-1 flex items-center gap-1">
-          {(["pomodoro", "countdown", "stopwatch"] as TimerMode[]).map((m) => (
+          {(["pomodoro", "stopwatch"] as TimerMode[]).map((m) => (
             <button
               key={m}
               disabled={!idle}
@@ -289,22 +290,11 @@ export function FocusTimer({ compact = false }: { compact?: boolean }) {
             <span>{SLIDER_MIN} phút</span>
             <span>{SLIDER_MAX} phút</span>
           </div>
-          <div className="mt-3 flex justify-center gap-1.5">
-            {TREE_TIERS.map((t, i) => (
-              <span
-                key={t.label}
-                className={cn(
-                  "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                  i === tier ? "bg-primary-strong text-primary-fg" : "bg-card-muted text-muted-fg",
-                )}
-                title={t.range}
-              >
-                {t.label}
-                <span className="hidden sm:inline"> · {t.range}</span>
-              </span>
-            ))}
-          </div>
         </div>
+      )}
+
+      {!compact && state.mode === "stopwatch" && isFocus && (
+        <p className="mt-2 mb-8 text-sm text-muted-fg">Học từ 5 phút trở lên sẽ trồng được cây</p>
       )}
 
       <div className="flex items-center gap-2">

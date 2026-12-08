@@ -55,7 +55,12 @@ function load(): TimerState {
   if (typeof window === "undefined") return initial();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...initial(), ...JSON.parse(raw) };
+    if (raw) {
+      const s: TimerState = { ...initial(), ...JSON.parse(raw) };
+      // Chế độ Đếm ngược đã bỏ: chuyển về Pomodoro nếu đang không chạy
+      if (s.mode === "countdown" && s.status === "idle") return { ...s, mode: "pomodoro", phase: "focus", targetMs: null };
+      return s;
+    }
   } catch {
     /* ignore */
   }
