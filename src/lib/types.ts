@@ -118,6 +118,8 @@ export interface FocusSession {
   /** Ngày ghi nhận theo múi giờ người dùng */
   localDate: string;
   createdAt: string;
+  /** Phòng học chung nơi phiên này diễn ra (chỉ có với tài khoản) */
+  roomId?: string | null;
 }
 
 export interface PomodoroSettings {

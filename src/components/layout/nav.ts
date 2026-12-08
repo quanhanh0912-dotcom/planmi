@@ -6,7 +6,7 @@ import {
   Flower2,
   Home,
   NotebookPen,
-  ListChecks,
+  UserRound,
   Repeat,
   Settings,
   ShoppingBag,
@@ -62,8 +62,8 @@ export const NAV: NavGroup[] = [
     label: "Khám phá",
     items: [
       { href: "/shop", label: "Cửa hàng", icon: ShoppingBag, phase: 1 },
-      { href: "/community", label: "Cộng đồng", icon: Users, phase: 4 },
-      { href: "/rooms", label: "Phòng học chung", icon: Video, phase: 4 },
+      { href: "/community", label: "Cộng đồng", icon: Users, phase: 1 },
+      { href: "/rooms", label: "Phòng học chung", icon: Video, phase: 1 },
     ],
   },
 ];
@@ -77,4 +77,4 @@ export const MOBILE_NAV: NavItem[] = [
   NAV[1].items[2],
 ];
 
-export const ALL_ITEMS = [...NAV.flatMap((g) => g.items), SETTINGS_ITEM, { href: "/profile", label: "Hồ sơ cá nhân", icon: ListChecks, phase: 4 }];
+export const ALL_ITEMS = [...NAV.flatMap((g) => g.items), SETTINGS_ITEM, { href: "/profile", label: "Hồ sơ cá nhân", icon: UserRound, phase: 1 }];

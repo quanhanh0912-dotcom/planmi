@@ -11,6 +11,7 @@ import { ConfirmDialog } from "@/components/ui/dialog";
 import { FocusSettingsDialog } from "@/components/focus/focus-timer";
 import { useToast } from "@/components/ui/toast";
 import { AvatarUploader } from "@/components/account/avatar-uploader";
+import { CommunityPrivacy } from "@/components/community/privacy-settings";
 import { GUEST_KEY, COLLECTIONS } from "@/store/persistence";
 import type { Profile } from "@/lib/types";
 
@@ -213,7 +214,8 @@ export default function SettingsPage() {
         <Card>
           <CardHeader title="Dữ liệu & quyền riêng tư" icon={<Download />} />
           <div className="grid gap-3 px-5 pb-5">
-            <p className="text-sm text-muted-fg">Dữ liệu của bạn luôn ở chế độ riêng tư. Không ai khác xem được kế hoạch, nhiệm vụ hay thời gian học của bạn.</p>
+            <p className="text-sm text-muted-fg">Dữ liệu của bạn mặc định riêng tư. Kế hoạch, nhiệm vụ, ghi chú và tài liệu không bao giờ được chia sẻ; thống kê học tập chỉ hiện khi bạn công khai hồ sơ.</p>
+            {mode === "account" && <CommunityPrivacy />}
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={exportData}>
                 <Download /> Xuất dữ liệu (JSON)

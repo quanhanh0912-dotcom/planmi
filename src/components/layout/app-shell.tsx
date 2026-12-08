@@ -283,7 +283,7 @@ function Header({ onMenu }: { onMenu: () => void }) {
                   </div>
                 </div>
                 <div className="my-1 h-px bg-border" />
-                <MenuItem icon={<UserRound />} onClick={() => (close(), router.push("/settings#account"))}>Hồ sơ & ảnh đại diện</MenuItem>
+                <MenuItem icon={<UserRound />} onClick={() => (close(), router.push("/profile"))}>Hồ sơ cá nhân</MenuItem>
                 <MenuItem
                   icon={dark ? <Sun /> : <Moon />}
                   onClick={() => {
